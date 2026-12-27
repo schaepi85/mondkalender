@@ -1,12 +1,13 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, AmbientLight, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Group, Line, LineBasicMaterial, Mesh,
-  MeshStandardMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, RingGeometry, SRGBColorSpace, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3, WebGLRenderer,
+  MeshStandardMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, RingGeometry, SRGBColorSpace, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Texture, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EclipticGeoMoon, SunPosition } from 'astronomy-engine';
 import { ZEICHEN } from '../../shared/zeichen.ts';
 import { GRUND, MOND } from './farben.ts';
+import { pfad } from './vorrat.ts';
 
 const BAHN = 3.3, INNEN = 4.55, AUSSEN = 6.35, STAND = 5.6;
 const rad = (g: number) => (g * Math.PI) / 180;
@@ -18,13 +19,18 @@ export class HimmelsModell {
   private erde: Mesh; private bahn: Mesh; private mond: Mesh; private sonne: Sprite; private licht = new DirectionalLight('#fff3da', 3.4); private strahl: Line; private schein: Sprite;
   private felder: Mesh[] = []; private figuren: { g: Group; m: MeshStandardMaterial; hell: number }[] = [];
   private lon = 0; private breite = 0; private sonnenlon = 0; private ziel = { lon: 0, breite: 0, sonne: 0 }; private lauf = 0; private an = false; private alt = 0; private ro: ResizeObserver; private ruhig: boolean; private auftritt = 0; private fern = 1;
+  readonly bereit: Promise<void>; private tot = false;
   private uSonne = { value: new Vector3(1, 0, 0) };
 
   constructor(el: HTMLElement, ruhig: boolean) {
     this.ruhig = ruhig;
     this.r = new WebGLRenderer({ antialias: true, alpha: true });
     this.r.toneMapping = ACESFilmicToneMapping; this.r.toneMappingExposure = 1.05; el.appendChild(this.r.domElement);
-    const s = this.szene, lader = new TextureLoader().setPath(import.meta.env.BASE_URL), tex = (n: string, farbe = true) => { const t = lader.load(n, () => this.einmal()); if (farbe) t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
+    const s = this.szene, warte: Promise<unknown>[] = [], tex = (n: string, farbe = true) => {
+      const t = new Texture(), b = new Image(); if (farbe) t.colorSpace = SRGBColorSpace; t.anisotropy = 8; b.src = pfad(n);
+      // erst fertig entpacken, dann hochladen: sonst stockt das Scrollen
+      warte.push(b.decode().then(() => { if (this.tot) return; t.image = b; t.needsUpdate = true; this.r.initTexture(t); })); return t;
+    };
     const pm = new PMREMGenerator(this.r); s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.32; pm.dispose();
     s.add(new AmbientLight('#7f8fc4', 0.25), this.licht);
 
@@ -35,7 +41,7 @@ export class HimmelsModell {
     // Erde mit Tag- und Nachtseite
     const kugel = new SphereGeometry(1, 96, 64);
     this.erde = new Mesh(kugel, new ShaderMaterial({
-      uniforms: { tag: { value: tex('erde/tag.webp', false) }, nacht: { value: tex('erde/nacht.webp', false) }, sonne: this.uSonne },
+      uniforms: { tag: { value: tex('erde/tag', false) }, nacht: { value: tex('erde/nacht', false) }, sonne: this.uSonne },
       vertexShader: 'varying vec2 u; varying vec3 n; varying vec3 b; void main(){ u = uv; n = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.); b = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `uniform sampler2D tag, nacht; uniform vec3 sonne; varying vec2 u; varying vec3 n; varying vec3 b;
         void main(){ float l = dot(n, sonne), t = smoothstep(-.12, .22, l); vec3 d = pow(texture2D(tag, u).rgb, vec3(.86)); float meer = smoothstep(.02, .3, d.b - d.r);
@@ -49,7 +55,7 @@ export class HimmelsModell {
     s.add(this.erde, luft);
 
     // Mond
-    this.mond = new Mesh(new SphereGeometry(0.46, 96, 64), new MeshStandardMaterial({ map: tex('moon/farbe-klein.webp'), bumpMap: tex('moon/hoehe-klein.webp', false), bumpScale: 5, roughness: 1, envMapIntensity: 0.25 }));
+    this.mond = new Mesh(new SphereGeometry(0.46, 96, 64), new MeshStandardMaterial({ map: tex('moon/farbe-klein'), bumpMap: tex('moon/hoehe-klein', false), bumpScale: 5, roughness: 1, envMapIntensity: 0.25 }));
     s.add(this.mond);
     this.schein = this.leuchte(MOND, 2.1, 0.3); this.sonne = this.leuchte('#ffd98a', 4.6, 1); s.add(this.schein, this.sonne);
 
@@ -60,7 +66,7 @@ export class HimmelsModell {
     for (let i = 0; i < 72; i++) { const kurz = i % 6 !== 0, m = new Mesh(new PlaneGeometry(kurz ? 0.1 : 0.2, 0.018), messing); m.rotation.x = -Math.PI / 2; m.rotation.z = rad(i * 5); m.position.copy(ort(i * 5, INNEN + (kurz ? 0.05 : 0.1), 0.012)); s.add(m); }
 
     // Tierkreis: farbige Felder, darauf stehende Figuren
-    const bogen = tex('bild/tierkreis.webp'), relief = tex('bild/tiefe-tierkreis.webp', false);
+    const bogen = tex('bild/tierkreis'), relief = tex('bild/tiefe-tierkreis', false);
     ZEICHEN.forEach((z, i) => {
       const f = new Mesh(new RingGeometry(INNEN, AUSSEN, 40, 1, rad(i * 30 + 0.35), rad(29.3)), new MeshStandardMaterial({ color: GRUND[z.element], roughness: 0.62, metalness: 0.1, side: DoubleSide, emissive: new Color(GRUND[z.element]), emissiveIntensity: 0.12, envMapIntensity: 1.2 }));
       f.rotation.x = -Math.PI / 2; s.add(f); this.felder.push(f);
@@ -77,6 +83,7 @@ export class HimmelsModell {
     o.autoRotate = !ruhig; o.autoRotateSpeed = 0.35; o.addEventListener('start', () => { o.autoRotate = false; });
     this.r.domElement.style.touchAction = 'pan-y';
     if (ruhig) o.addEventListener('change', () => this.einmal());
+    this.bereit = Promise.all(warte).then(async () => { if (this.tot) return; await this.r.compileAsync(s, this.kamera); if (!this.tot) this.male(1); });
     this.ro = new ResizeObserver(() => { const b = el.clientWidth, h = el.clientHeight; if (!b || !h) return; this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.setSize(b, h); this.kamera.aspect = b / h; const eng = b / h < 1.15; this.kamera.fov = eng ? 44 : 32; this.fern = Math.max(1, 0.42 / (Math.tan(rad(this.kamera.fov / 2)) * this.kamera.aspect)); this.kamera.position.setLength((eng ? 15.4 : 17.1) * this.fern); this.kamera.updateProjectionMatrix(); this.einmal(); });
     this.ro.observe(el); this.kamera.aspect = el.clientWidth / Math.max(1, el.clientHeight);
   }
@@ -117,5 +124,5 @@ export class HimmelsModell {
     });
     this.r.render(this.szene, this.kamera);
   }
-  schluss() { this.an = false; cancelAnimationFrame(this.lauf); this.ro.disconnect(); this.steuer.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove(); }
+  schluss() { this.tot = true; this.an = false; cancelAnimationFrame(this.lauf); this.ro.disconnect(); this.steuer.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove(); }
 }

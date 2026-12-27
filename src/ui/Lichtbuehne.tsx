@@ -3,6 +3,7 @@ import type { Rat, Stufe } from '../../shared/kalender.ts';
 import { TAETIGKEITEN, taetigkeit } from '../../shared/regeln.ts';
 import { gegenstand } from '../lib/orte.ts';
 import { ruhig } from '../lib/leinwand.ts';
+import { danach } from '../lib/vorrat.ts';
 import { Relief, blickwinkel, schleife } from '../lib/relief.ts';
 import type { Geh } from '../lib/weg.ts';
 import { Gegenstand } from './Gegenstand.tsx';
@@ -72,10 +73,13 @@ export function Lichtbuehne({ raete, licht, tag, geh }: { raete: Rat[]; licht: n
     const el = flaeche.current!, still = ruhig();
     const relief = Relief.neu(el, () => still && einmalig.current?.(0));
     if (!relief) return;
-    relief.vorladen('bild/objekte', 'bild/tiefe-objekte');
+    // Gegenstände zuerst, alles Weitere wartet darauf
+    const da = relief.vorladen('bild/objekte', 'bild/tiefe-objekte'), weg = danach(() => da);
     const knoepfe = [...liste.current!.children] as HTMLElement[];
+    const stand: string[] = [];
     let alt = 0;
     const mal = (t: number) => {
+      const oben = el.getBoundingClientRect().top;
       const dt = alt ? Math.min(0.05, (t - alt) / 1000) : 1; alt = t;
       const [bx, by] = still ? [0, 0] : blickwinkel(t), rand = -Math.min(0, (el.clientWidth - ref.current!.clientWidth) / -2);
       const k = still ? 1 : 1 - Math.exp(-dt * 6.5);
@@ -86,17 +90,18 @@ export function Lichtbuehne({ raete, licht, tag, geh }: { raete: Rat[]; licht: n
         const f = still ? 1 : 1 - Math.exp(-dt * (5 + (i % 5) * 0.9)), dr = drueber.current === id ? 1.1 : 1;
         p.x += (z.x - p.x) * f; p.y += (z.y - p.y) * f; p.g += (z.g * dr - p.g) * f; p.hell += (z.hell + (dr > 1 ? 0.25 : 0) - p.hell) * k; p.kraft += (z.kraft - p.kraft) * k; p.sicht += (z.sicht - p.sicht) * k;
         const s = still ? 0 : Math.sin(t / 1700 + i * 1.3), y = p.y + s * p.g * 0.012;
-        const b = knoepfe[i]!; b.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`; b.style.setProperty('--g', `${p.g.toFixed(1)}px`);
+        const ort = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`, gr = `${p.g.toFixed(1)}px`;
+        if (stand[i] !== ort + gr) { const b = knoepfe[i]!; stand[i] = ort + gr; b.style.transform = ort; b.style.setProperty('--g', gr); }
         const n = gegenstand(id);
         return { r: p.hell, q: { bild: 'bild/objekte', tiefe: 'bild/tiefe-objekte', x: p.x - p.g / 2 + rand, y: y - p.g / 2, w: p.g, h: p.g, zelle: [(n % 6) / 6, Math.floor(n / 6) / 6, 1 / 6, 1 / 6] as [number, number, number, number],
           schub: [bx * 0.075 + s * 0.012, by * 0.05] as [number, number], dreh: [bx * 0.34 + s * 0.1, by * 0.16] as [number, number], licht: [el.clientWidth / 2, -60, p.g * 1.4 + 120] as [number, number, number],
           grund: p.hell, kraft: p.kraft * (0.75 + zeichenlicht.current * 0.45), form: 6, deckung: p.sicht, ton: (p.hell < 0.3 ? [0.72, 0.82, 1.1] : [1, 1, 1]) as [number, number, number] } };
       });
-      if (relief.zeichne(quads.filter((q) => q.q.deckung > 0.02).sort((a, b) => a.r - b.r).map((q) => q.q))) ref.current!.dataset.raum = 'ja';
+      if (relief.zeichne(quads.filter(({ q }) => q.deckung > 0.02 && (still || (oben + q.y < innerHeight + 80 && oben + q.y + q.h > -80))).sort((a, b) => a.r - b.r).map((q) => q.q))) ref.current!.dataset.raum = 'ja';
     };
     einmalig.current = mal;
     const stopp = schleife(el, mal, still);
-    return () => { stopp(); relief.schluss(); einmalig.current = undefined; };
+    return () => { weg(); stopp(); relief.schluss(); einmalig.current = undefined; };
   }, []);
   useEffect(() => { if (ruhig()) requestAnimationFrame((t) => einmalig.current?.(t)); }, [plaetze]);
 

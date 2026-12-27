@@ -137,7 +137,6 @@ nav button:active, .knopf:active, .rund:active, .pfeil:active { transform: scale
 .figurfeld li[data-stufe='-1'] { opacity: 0.8; } .figurfeld li[data-stufe='-1'] .gegenstand { width: 78px; height: 78px; filter: brightness(0.35) saturate(0.5); } .figurfeld li[data-stufe='-1'] .name { font: 450 16px/1.25 var(--text); }
 .figur { position: relative; height: clamp(440px, 74svh, 700px); aspect-ratio: 527 / 1121; container-type: size; }
 .figur .matt, .figur .hell, .pflanzenbild .matt, .pflanzenbild .hell { position: absolute; inset: 0; background-size: 100% 100%; }
-.figur .matt { filter: brightness(0.42); opacity: 0.75; } .pflanzenbild .matt { filter: brightness(0.3) saturate(0.55); }
 .figur .hell, .pflanzenbild .hell { opacity: 1; transition: opacity 700ms var(--aus); }
 @starting-style { .figur .hell, .pflanzenbild .hell { opacity: 0; } }
 .schein { position: absolute; width: calc(var(--r) * 3.4); height: calc(var(--r) * 3.4); margin: calc(var(--r) * -1.7); border-radius: 50%; background: radial-gradient(circle, rgb(255 226 160 / 0.55), rgb(255 226 160 / 0) 68%); animation: atmen 4.5s ease-in-out infinite alternate; }
@@ -344,3 +343,5 @@ footer { padding: 26px var(--rand) 34px; font-size: 15px; color: var(--leise); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+/* Kleinere Bildbögen für Handy und Tablet, siehe src/lib/vorrat.ts */
+@media (pointer: coarse) { .gegenstand { background-image: url('/bild/m/objekte.webp'); } .tierkreisfigur { background-image: url('/bild/m/tierkreis.webp'); } }

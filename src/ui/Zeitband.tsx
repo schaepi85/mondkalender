@@ -8,6 +8,7 @@ import { phasenbild, yVon, zeichneHimmel, zeichneLineal, type Feld } from '../li
 import { GRUND } from '../lib/farben.ts';
 import { ruhig, useLeinwand } from '../lib/leinwand.ts';
 import { Relief, blickwinkel, rgb, schleife, type Quad } from '../lib/relief.ts';
+import { oeffne } from '../lib/vorrat.ts';
 import { Mond, type MondGriff } from './Mond.tsx';
 
 const mittag = (i: number) => { const t = kalender().tage[i]!; return (t.start + t.ende) / 2; };
@@ -73,7 +74,7 @@ export function Zeitband({ tag, onTag, onRuhe, ref, children }: { tag: number; o
       const rest = len - tg;
       if (rest < 0.6 && m < 11) q.unshift({ ...ebene(m + 1, 0, 1) }), (q[1]!.deckung = rest / 0.6);
       if (figDa) figuren.current!.dataset.bereit = 'ja';
-      if (lan?.zeichne(q)) land.current!.dataset.bereit = 'ja';
+      if (lan?.zeichne(q) && !land.current!.dataset.bereit) { land.current!.dataset.bereit = 'ja'; oeffne(); }
       if (rest < 6 && m < 11) lan?.vorladen(`bild/monat-${m + 2}`, `bild/tiefe-monat-${m + 2}`);
     };
     malRef = mal;

@@ -1,3 +1,5 @@
+import { MOBIL, pfad } from './vorrat.ts';
+
 /**
  * Zeichnet Gemälde als Relief: eine Tiefenkarte verschiebt nahe Teile stärker als ferne (Parallaxe)
  * und liefert die Oberfläche, auf die das Mondlicht fällt.
@@ -44,17 +46,19 @@ export interface Quad {
 export const rgb = (h: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
 
 /** Auflösung sinkt, wenn das Gerät die Bilder nicht flüssig zeichnet. */
-const guete = { max: 2, summe: 0, n: 0 };
+const guete = { max: MOBIL && innerWidth > 700 ? 1.5 : 2, summe: 0, n: 0 };
 function messe(dt: number) {
   if (dt > 200) return; // Tabwechsel
   guete.summe += dt; if (++guete.n < 45) return;
-  if (guete.summe / guete.n > 25 && guete.max > 1) guete.max = Math.max(1, guete.max - 0.5);
+  // im Stromsparmodus zeichnet Safari nur 30 Bilder je Sekunde, das ist kein Grund
+  if (guete.summe / guete.n > 38 && guete.max > 1) guete.max = Math.max(1, guete.max - 0.5);
   guete.summe = guete.n = 0;
 }
 
 export class Relief {
   private gl: WebGL2RenderingContext; private u: Record<string, WebGLUniformLocation | null> = {};
   private texturen = new Map<string, { t: WebGLTexture; w: number; h: number } | 'lädt' | 'fehlt'>();
+  private unterwegs = new Map<string, Promise<void>>();
   private tot = false;
   private el: HTMLCanvasElement; private fertig: () => void;
   static neu(el: HTMLCanvasElement, fertig: () => void): Relief | undefined { try { return new Relief(el, fertig); } catch { return undefined; } }
@@ -74,17 +78,18 @@ export class Relief {
     const da = this.texturen.get(name);
     if (da) return typeof da === 'string' ? undefined : da;
     this.texturen.set(name, 'lädt');
-    fetch(`${import.meta.env.BASE_URL}${name}.webp`).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(name))))
+    this.unterwegs.set(name, fetch(pfad(name)).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(name))))
       .then((b) => createImageBitmap(b, { premultiplyAlpha: farbe ? 'premultiply' : 'none', colorSpaceConversion: 'none' })).then((b) => {
         if (this.tot) return;
         const gl = this.gl, t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b);
         if (farbe) gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, farbe ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         this.texturen.set(name, { t, w: b.width, h: b.height }); b.close(); this.fertig();
-      }).catch(() => this.texturen.set(name, 'fehlt'));
+      }).catch(() => { this.texturen.set(name, 'fehlt'); }));
     return undefined;
   }
-  vorladen(bild: string, tiefe: string) { this.hol(bild, true); this.hol(tiefe, false); }
+  /** Fertig, wenn beide Texturen auf der Grafikkarte liegen (oder fehlen) */
+  vorladen(bild: string, tiefe: string): Promise<unknown> { this.hol(bild, true); this.hol(tiefe, false); return Promise.all([this.unterwegs.get(bild), this.unterwegs.get(tiefe)]); }
   /** true, wenn alle Quads gezeichnet werden konnten */
   zeichne(quads: Quad[]): boolean {
     const { gl, el, u } = this, d = Math.min(devicePixelRatio || 1, guete.max), b = el.clientWidth, h = el.clientHeight;
@@ -119,7 +124,7 @@ export function blickwinkel(t: number): [number, number] {
 export function schleife(el: Element, mal: (t: number) => void, still: boolean): () => void {
   let lauf = 0, da = false, alt = 0;
   const r = (t: number) => { if (!da) return; if (alt) messe(t - alt); alt = t; mal(t); if (!still) lauf = requestAnimationFrame(r); };
-  const io = new IntersectionObserver(([e]) => { da = e!.isIntersecting; cancelAnimationFrame(lauf); alt = 0; if (da) lauf = requestAnimationFrame(r); }, { rootMargin: '80px' });
+  const io = new IntersectionObserver(([e]) => { da = e!.isIntersecting; cancelAnimationFrame(lauf); alt = 0; if (da) lauf = requestAnimationFrame(r); }, { rootMargin: '120px' });
   io.observe(el);
   return () => { da = false; io.disconnect(); cancelAnimationFrame(lauf); };
 }

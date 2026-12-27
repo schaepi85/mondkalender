@@ -1,6 +1,7 @@
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ruhig } from '../lib/leinwand.ts';
+import { danach } from '../lib/vorrat.ts';
 import type { HimmelsModell } from '../lib/himmelsmodell.ts';
 
 /** Drehbares Modell: Erde, Mondbahn, Tierkreis und Sonnenrichtung für den gewählten Tag. three.js wird erst beim Heranscrollen geladen. */
@@ -12,17 +13,18 @@ export function Himmelsuhr({ ms, onTag, tag }: { ms: number; tag: number; onTag:
   const jetzt = useRef(tag); jetzt.current = tag;
 
   useEffect(() => {
-    const el = ref.current!; let da = true;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e!.isIntersecting) { modell.current?.laufe(false); return; }
-      if (modell.current) { modell.current.laufe(true); return; }
-      import('../lib/himmelsmodell.ts').then(({ HimmelsModell }) => {
-        if (!da || modell.current) return;
-        try { modell.current = new HimmelsModell(el, ruhig()); modell.current.setze(zeit.current, true); modell.current.laufe(true); el.dataset.bereit = 'ja'; } catch { el.dataset.ohne = 'ja'; }
-      }).catch(() => { el.dataset.ohne = 'ja'; });
-    }, { rootMargin: '300px' });
+    const el = ref.current!; let da = true, sichtbar = false, bau: Promise<void> | undefined;
+    // Gebaut wird im Leerlauf nach dem ersten Bild, spätestens beim Heranscrollen
+    const baue = () => (bau ??= import('../lib/himmelsmodell.ts').then(async ({ HimmelsModell }) => {
+      if (!da) return;
+      const m = (modell.current = new HimmelsModell(el, ruhig())); m.setze(zeit.current, true);
+      await m.bereit; if (!da) return;
+      el.dataset.bereit = 'ja'; m.laufe(sichtbar);
+    }).catch(() => { el.dataset.ohne = 'ja'; }));
+    const weg = danach(baue);
+    const io = new IntersectionObserver(([e]) => { sichtbar = e!.isIntersecting; if (sichtbar) void baue(); if (el.dataset.bereit) modell.current?.laufe(sichtbar); }, { rootMargin: '200px' });
     io.observe(el);
-    return () => { da = false; io.disconnect(); modell.current?.schluss(); modell.current = undefined; };
+    return () => { da = false; weg(); io.disconnect(); modell.current?.schluss(); modell.current = undefined; };
   }, []);
   useEffect(() => { modell.current?.setze(ms, false); }, [ms]);
 

@@ -16,4 +16,4 @@
 
 **Mond:** WebGL-Kugel mit NASA-Farb- und Höhenkarte, echter Phase und Libration. Ohne WebGL springt der vorgerenderte Phasenbogen ein.
 
-**Leistung:** Bildschleifen laufen nur, solange ihr Abschnitt zu sehen ist. Die Himmelsuhr lädt three.js erst beim Heranscrollen. Zeichnet ein Gerät unter 40 Bilder je Sekunde, sinkt die Auflösung der Reliefs.
+**Leistung:** Zuerst lädt die Szene, danach die Gegenstände, dann im Leerlauf Himmelsuhr und Kraut (`src/lib/vorrat.ts`), damit beim Scrollen nichts nachkommt. Handy und Tablet bekommen halb so große Bilder. Bildschleifen laufen nur, solange ihr Abschnitt zu sehen ist. Zeichnet ein Gerät dauerhaft unter 26 Bilder je Sekunde, sinkt die Auflösung der Reliefs. Ein Service Worker (`scripts/sw.ts`) hält Gesehenes auf dem Gerät, geänderte Dateien erkennt er an der Prüfsumme.

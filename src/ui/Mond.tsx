@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { libration, mondstand } from '../../shared/himmel.ts';
 import { bildnummer } from '../lib/band.ts';
+import { pfad } from '../lib/vorrat.ts';
 
 const VERTEX = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = p; gl_Position = vec4(p, 0., 1.); }`;
@@ -65,7 +66,7 @@ export function Mond({ ref, onBereit }: { ref: Ref<MondGriff>; onBereit?: () => 
     const p = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
     const u = (n: string) => gl.getUniformLocation(prog, n);
     const lade = async (name: string, platz: number) => {
-      const antwort = await fetch(`${import.meta.env.BASE_URL}moon/${name}.webp`);
+      const antwort = await fetch(pfad(`moon/${name}`));
       if (!antwort.ok) throw new Error(`Mondkarte ${name} fehlt`);
       const bild = await createImageBitmap(await antwort.blob(), { colorSpaceConversion: 'none' });
       if (!da) return;
