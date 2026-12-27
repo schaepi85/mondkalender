@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import type { Rat } from '../../shared/kalender.ts';
-import { ELEMENTE, type Zeichen } from '../../shared/zeichen.ts';
+import { kalender, type Rat, type Tag } from '../../shared/kalender.ts';
+import { ELEMENTE, ZEICHEN, type Element, type Zeichen } from '../../shared/zeichen.ts';
+import { WT, uhr, wochentag } from '../../shared/zeit.ts';
 import { FIGUR, PFLANZENTEIL, ZONE } from '../lib/orte.ts';
 import type { Geh } from '../lib/weg.ts';
 import { Gegenstand } from './Gegenstand.tsx';
@@ -47,18 +48,37 @@ export function Koerper({ raete, zeichen, tag, geh }: { raete: Rat[]; zeichen: Z
   );
 }
 
-/** Welcher Pflanzenteil heute zählt: Wurzel, Blatt, Blüte oder Frucht. */
-export function Pflanze({ zeichen }: { zeichen: Zeichen }) {
-  const el = ELEMENTE[zeichen.element];
-  const maske = PFLANZENTEIL[zeichen.element].map(([x, y, a, b]) => `radial-gradient(${a}% ${b}% at ${x}% ${y}%, #000 62%, transparent 100%)`).join(', ');
+const PFLANZENTAGE = [['erde', 'wurzelgemuese'], ['wasser', 'blattgemuese'], ['luft', 'blumen'], ['feuer', 'fruchtgemuese']] as const;
+const elementVon = (t: Tag) => ZEICHEN[t.zeichen]!.element;
+
+function tipp(t: Tag, e: Element): string {
+  if (e === 'wasser') return 'Auch ein guter Tag zum Gießen.';
+  const passt = e === 'erde' ? !t.zunehmend : t.zunehmend, soll = e === 'erde' ? 'abnehmender' : 'zunehmender';
+  return `${passt ? `Heute besonders gut, weil der Mond ${soll === 'abnehmender' ? 'abnimmt' : 'zunimmt'}.` : `Noch besser passt ein ${soll} Mond.`}${e === 'luft' ? ' Gießen lieber verschieben.' : ''}`;
+}
+
+/** Welcher Pflanzenteil heute zählt, was man damit anfängt und wann die anderen dran sind. */
+export function Pflanze({ tag, fahre }: { tag: number; fahre: (i: number) => void }) {
+  const tage = kalender().tage, t = tage[tag]!, e = elementVon(t), el = ELEMENTE[e];
+  const maske = PFLANZENTEIL[e].map(([x, y, a, b]) => `radial-gradient(${a}% ${b}% at ${x}% ${y}%, #000 62%, transparent 100%)`).join(', ');
+  const winter = t.datum.m >= 11 || t.datum.m === 1;
+  const wechsel = t.wechsel.find((w) => ZEICHEN[w.zeichen]!.element !== e);
+  const danach = wechsel && wechsel.ms > (t.start + t.ende) / 2;
   return (
     <section className="pflanze">
       <h2 className="titel">Pflanze</h2>
       <div className="pflanzenbild" role="img" aria-label={`Erdbeerpflanze, hervorgehoben: ${el.pflanze}`}>
         <div className="matt" style={{ backgroundImage: bild('pflanze') }} />
-        <div className="hell" key={zeichen.element} style={{ backgroundImage: bild('pflanze'), maskImage: maske, WebkitMaskImage: maske }} />
+        <div className="hell" key={e} style={{ backgroundImage: bild('pflanze'), maskImage: maske, WebkitMaskImage: maske }} />
       </div>
-      <h3>{el.tag}</h3>
+      <h3>{el.tag}{wechsel && ` ${danach ? 'bis' : 'ab'} ${uhr(wechsel.ms)}`}</h3>
+      <p className="pflanzentext">{e === 'luft' ? 'Gut für alles, was schön blühen soll' : `Gut für alles, wovon du die ${el.nutzen} erntest`}: {el.beispiele}. {winter ? 'An solchen Tagen wird gesät, gesetzt und gepflegt. Im Beet ist gerade Winterpause.' : `Heute säen, setzen oder pflegen. ${tipp(t, e)}`}</p>
+      <ul className="pflanzentage">
+        {PFLANZENTAGE.map(([x, id]) => {
+          const i = x === e ? tag : tage.findIndex((y, n) => n > tag && elementVon(y) === x), d = tage[i]?.datum;
+          return <li key={x}><button aria-current={x === e ? 'date' : undefined} disabled={x === e || !d} onClick={() => fahre(i)}><Gegenstand id={id} /><b>{ELEMENTE[x].tag}</b><span>{x === e ? 'heute' : d ? `${WT[wochentag(d)]} ${d.t}.${d.m}.` : 'erst 2028'}</span></button></li>;
+        })}
+      </ul>
     </section>
   );
 }

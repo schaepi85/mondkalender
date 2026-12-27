@@ -114,7 +114,7 @@ export function TagSicht({ tag, geh, ersetze, ort, setOrt }: { tag: number; geh:
       <Himmelsuhr ms={mitte} tag={i} onTag={(n) => { setSchau(n); ersetze(n); }} />
       <div className="paar">
         <Koerper raete={koerper} zeichen={z} tag={i} geh={geh} />
-        <Pflanze zeichen={z} />
+        <Pflanze tag={i} fahre={(n) => { setSchau(n); ersetze(n); }} />
       </div>
       <section className="fund">
         <ReliefBild bild={`art/${fund.bild}`} tiefe="bild/tiefe-funde" tzelle={tz} seiten={seiten} name={fund.name} className={fund.art} />

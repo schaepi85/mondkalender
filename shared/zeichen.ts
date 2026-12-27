@@ -35,15 +35,15 @@ export const ZEICHEN: Zeichen[] = [
 export const zeichenIndex = (id: ZeichenId) => ZEICHEN.findIndex((z) => z.id === id);
 
 export interface ElementInfo {
-  id: Element; name: string; tag: string; pflanze: string; nahrung: string;
+  id: Element; name: string; tag: string; nutzen: string; beispiele: string; pflanze: string; nahrung: string;
   qualitaet: string; satz: string; wetter: string; lueften: string;
 }
 
 export const ELEMENTE: Record<Element, ElementInfo> = {
-  feuer: { id: 'feuer', name: 'Feuer', tag: 'Fruchttag', pflanze: 'Frucht und Samen', nahrung: 'Eiweiß', qualitaet: 'Wärmetag', satz: 'Bei Pflanzen zählen Früchte und Samen, beim Essen Eiweiß.', wetter: 'Wirkt eher warm und trocken.', lueften: 'Ausgiebig lüften' },
-  erde: { id: 'erde', name: 'Erde', tag: 'Wurzeltag', pflanze: 'Wurzel', nahrung: 'Salz', qualitaet: 'Kältetag', satz: 'Bei Pflanzen zählt die Wurzel, beim Essen Salz.', wetter: 'Fühlt sich kühler an, eine Schicht mehr schadet nicht.', lueften: 'Nur kurz lüften, dafür öfter' },
-  luft: { id: 'luft', name: 'Luft', tag: 'Blütentag', pflanze: 'Blüte', nahrung: 'Fett', qualitaet: 'Lichttag', satz: 'Bei Pflanzen zählt die Blüte, beim Essen Fett.', wetter: 'Hell und zugig, die Augen sind empfindlicher.', lueften: 'Ausgiebig lüften' },
-  wasser: { id: 'wasser', name: 'Wasser', tag: 'Blatttag', pflanze: 'Blatt', nahrung: 'Kohlenhydrate', qualitaet: 'Wassertag', satz: 'Bei Pflanzen zählt das Blatt, beim Essen zählen Kohlenhydrate.', wetter: 'Fühlt sich feuchter an, der Boden bleibt klamm.', lueften: 'Nur kurz lüften, dafür öfter' },
+  feuer: { id: 'feuer', name: 'Feuer', tag: 'Fruchttag', nutzen: 'Früchte', beispiele: 'Tomaten, Kürbis, Bohnen, Beeren', pflanze: 'Frucht und Samen', nahrung: 'Eiweiß', qualitaet: 'Wärmetag', satz: 'Bei Pflanzen zählen Früchte und Samen, beim Essen Eiweiß.', wetter: 'Wirkt eher warm und trocken.', lueften: 'Ausgiebig lüften' },
+  erde: { id: 'erde', name: 'Erde', tag: 'Wurzeltag', nutzen: 'Wurzeln', beispiele: 'Möhren, Radieschen, Rote Bete', pflanze: 'Wurzel', nahrung: 'Salz', qualitaet: 'Kältetag', satz: 'Bei Pflanzen zählt die Wurzel, beim Essen Salz.', wetter: 'Fühlt sich kühler an, eine Schicht mehr schadet nicht.', lueften: 'Nur kurz lüften, dafür öfter' },
+  luft: { id: 'luft', name: 'Luft', tag: 'Blütentag', nutzen: 'Blüten', beispiele: 'Sommerblumen, Stauden, Kamille', pflanze: 'Blüte', nahrung: 'Fett', qualitaet: 'Lichttag', satz: 'Bei Pflanzen zählt die Blüte, beim Essen Fett.', wetter: 'Hell und zugig, die Augen sind empfindlicher.', lueften: 'Ausgiebig lüften' },
+  wasser: { id: 'wasser', name: 'Wasser', tag: 'Blatttag', nutzen: 'Blätter', beispiele: 'Salat, Spinat, Mangold', pflanze: 'Blatt', nahrung: 'Kohlenhydrate', qualitaet: 'Wassertag', satz: 'Bei Pflanzen zählt das Blatt, beim Essen zählen Kohlenhydrate.', wetter: 'Fühlt sich feuchter an, der Boden bleibt klamm.', lueften: 'Nur kurz lüften, dafür öfter' },
 };
 
 /** Krebs bis Schütze: absteigend (Pflanzzeit). Steinbock bis Zwillinge: aufsteigend (Erntezeit). */

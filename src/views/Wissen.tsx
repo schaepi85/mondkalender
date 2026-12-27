@@ -23,7 +23,7 @@ export function WissenSicht() {
           return (
             <section key={e} className={e}>
               <h2>{i.name}</h2>
-              <p>{i.tag} und {i.qualitaet}</p>
+              <p>{i.tag} und {i.qualitaet}. Gut für {i.beispiele}.</p>
               <dl>{ZEICHEN.map((z, n) => ({ z, n })).filter(({ z }) => z.element === e).map(({ z, n }) => <div key={z.id}><i className="tierkreisfigur" aria-hidden="true" style={{ backgroundPosition: `${((n % 4) / 3) * 100}% ${Math.floor(n / 4) * 50}%` }} /><dt>{z.name}</dt><dd>{z.koerper}</dd></div>)}</dl>
             </section>
           );

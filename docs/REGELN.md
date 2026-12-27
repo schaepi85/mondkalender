@@ -54,6 +54,10 @@ astronomy-engine lässt bei Mondphasen die Aberration des Sonnenlichts weg. Das 
 | Garten | Rasen mähen | Wassertage: Das Gras wächst dicht nach. | papier |
 | Garten | Kräuter sammeln | Bei zunehmendem Mond, am besten im Skorpion. Trocknen bei abnehmendem Mond an Lufttagen. | landwirt |
 
+### Pflanzentage
+
+Wurzeltag, Blatttag, Blütentag und Fruchttag folgen dem Element des Zeichens (landwirt, topagrar.com „Gärtnern nach dem Mond“). Blatt gilt bei jedem Mond, Wurzeln besser bei abnehmendem, Blüten und Früchte besser bei zunehmendem. Die Pflanzenbeispiele in `shared/zeichen.ts` sind gängige Vertreter, nicht jede Quelle ordnet jede Art gleich ein. Kohl steht deshalb nicht dabei.
+
 ### Gartenzeit
 
 Die Quellen nennen zu den Gartenregeln keine Jahreszeit. Damit im Dezember nicht „Rasen mähen“ erscheint, hat jede Gartentätigkeit außer Gießen und Schneiden ein Feld `zeit` mit dem ersten und letzten Monat. Das ist eine eigene Setzung nach der üblichen Gartenzeit in Mitteleuropa, keine Überlieferung. Außerhalb gibt es weder „gut“ noch „lieber nicht“.
