@@ -1,0 +1,42 @@
+# Mondkalender 2027
+
+Digitaler Mondkalender für das Jahr 2027: Mondphasen, Zeichenwechsel und überlieferte günstige Tage für Haus, Körper und Garten.
+
+Ein durchgehendes Mondband in drei Zoomstufen:
+
+- **Tag**: Band ziehen, scrollen oder mit Pfeiltasten bewegen. Darunter, was passt und was nicht, mit Uhrzeit bei Zeichenwechsel, dazu Kraut oder Stein, Bauernregel, Mondaufgang und Notiz.
+- **Monat**: Wochenraster mit Feiertagen und Mondterminen.
+- **Jahr**: 365 Monde auf einen Blick. „Gute Tage für …“ hebt passende Tage hervor.
+- **Wissen**: Erklärung, Belege und Quellen.
+
+## Starten
+
+Braucht Node 22.18 oder neuer.
+
+```bash
+npm install
+npm run dev      # Entwicklung: http://localhost:5173
+npm run build && npm start   # Betrieb: http://127.0.0.1:2027
+npm test
+```
+
+Notizen liegen in `data/notizen.json` (nicht im Repo). Der Server hat keine Anmeldung und hört deshalb nur auf dem eigenen Rechner. Mit `HOST=0.0.0.0` ist er im Heimnetz erreichbar, dann kann dort jeder die Notizen lesen und ändern. `PORT` und `NOTIZEN_DATEI` sind ebenfalls einstellbar.
+
+## Schnittstelle
+
+| Adresse | Inhalt |
+|---|---|
+| `GET /api/tag/2027-08-02` | Mondstand und Empfehlungen eines Tages |
+| `GET /api/taetigkeiten` | alle Tätigkeiten mit Regel |
+| `GET /api/kalender/haare-schneiden.ics` | abonnierbarer Kalender je Tätigkeit |
+| `GET /api/notizen`, `PUT /api/notizen/:tag` | Notizen |
+
+## Aufbau
+
+- `shared/`: Astronomie, Regelwerk, Kalendermodell, Texte. Läuft in Browser und Server.
+- `src/`: React-Oberfläche. `src/lib/band.ts` zeichnet das Band aller drei Zoomstufen.
+- `server/`: Fastify.
+- `scripts/`: erzeugen Mondkarten, Phasenbogen und Sternbilder aus den Rohdaten.
+- `docs/REGELN.md`: Regeln, Quellen, Widersprüche. `docs/DESIGN.md`: Gestaltung.
+
+Ein anderes Jahr: `JAHR` in `shared/himmel.ts` ändern. Die festen Hinweise zu Finsternis und Zeitumstellung in `src/views/Tag.tsx` und die Prüfwerte in `tests/` gelten nur für 2027.

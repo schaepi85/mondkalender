@@ -1,0 +1,149 @@
+import { JAHR, apsiden, mondstand, phasen, zeichenwechsel, type Apside, type Phase, type Wechsel } from './himmel.ts';
+import { TAETIGKEITEN, bewerte, type Lage, type Stufe, type Taetigkeit } from './regeln.ts';
+import { TAG, iso, mitternacht, plusTage, tageImMonat, wochentag, zuDatum, type Datum } from './zeit.ts';
+import { feiertage } from './feiertage.ts';
+
+/** Abschnitt, in dem Zeichen und Mondrichtung gleich bleiben. */
+export interface Abschnitt { von: number; bis: number; zeichen: number; zunehmend: boolean }
+
+export interface Ereignis { ms: number; text: string; art: PhasenEreignis | 'nah' | 'fern' }
+type PhasenEreignis = Phase['art'];
+
+export interface Tag {
+  datum: Datum;
+  iso: string;
+  start: number;
+  ende: number;
+  abschnitte: Abschnitt[];
+  /** Zeichen, das am Tag am längsten gilt */
+  zeichen: number;
+  zunehmend: boolean;
+  wechsel: Wechsel[];
+  phase?: Phase;
+  apside?: Apside;
+  feiertag?: string;
+  /** Mond am Mittag */
+  mittag: { phase: number; deklination: number };
+  lagen: { abschnitt: Abschnitt; lage: Lage }[];
+}
+
+export interface Kalender {
+  jahr: number;
+  von: number;
+  bis: number;
+  wechsel: Wechsel[];
+  phasen: Phase[];
+  apsiden: Apside[];
+  abschnitte: Abschnitt[];
+  tage: Tag[];
+  index: Map<string, number>;
+}
+
+let speicher: Kalender | undefined;
+
+export function kalender(): Kalender {
+  if (speicher) return speicher;
+  const von = mitternacht({ j: JAHR - 1, m: 12, t: 20 });
+  const bis = mitternacht({ j: JAHR + 1, m: 1, t: 12 });
+  const w = zeichenwechsel(von, bis);
+  const p = phasen(von - 2 * TAG, bis + 20 * TAG);
+  const a = apsiden(von, bis);
+
+  const grenzen = [von, ...w.map((x) => x.ms), ...p.filter((x) => (x.art === 'neu' || x.art === 'voll') && x.ms > von && x.ms < bis).map((x) => x.ms), bis].sort((x, y) => x - y);
+  const abschnitte: Abschnitt[] = [];
+  for (let i = 0; i < grenzen.length - 1; i++) {
+    const s = mondstand((grenzen[i]! + grenzen[i + 1]!) / 2);
+    abschnitte.push({ von: grenzen[i]!, bis: grenzen[i + 1]!, zeichen: s.zeichen, zunehmend: s.zunehmend });
+  }
+
+  const frei = feiertage(JAHR);
+  const tage: Tag[] = [];
+  let d: Datum = { j: JAHR, m: 1, t: 1 };
+  while (d.j === JAHR) {
+    const start = mitternacht(d);
+    const ende = mitternacht(plusTage(d, 1));
+    const im = (ms: number) => ms >= start && ms < ende;
+    const teile = abschnitte.filter((x) => x.von < ende && x.bis > start).map((x) => ({ ...x, von: Math.max(x.von, start), bis: Math.min(x.bis, ende) }));
+    const phase = p.find((x) => im(x.ms));
+    const vollNaechste = p.find((x) => x.art === 'voll' && x.ms >= ende);
+    const vorVollmond = phase?.art !== 'voll' && !!vollNaechste && vollNaechste.ms - ende < 2 * TAG;
+    const dauer = new Map<number, number>();
+    teile.forEach((x) => dauer.set(x.zeichen, (dauer.get(x.zeichen) ?? 0) + x.bis - x.von));
+    const zeichen = [...dauer].sort((x, y) => y[1] - x[1])[0]![0];
+    const mitte = mondstand((start + ende) / 2);
+    const freitag = wochentag(d) === 4;
+    tage.push({
+      datum: d, iso: iso(d), start, ende, abschnitte: teile, zeichen, zunehmend: mitte.zunehmend,
+      wechsel: w.filter((x) => im(x.ms)), phase, apside: a.find((x) => im(x.ms)), feiertag: frei.get(iso(d)),
+      mittag: { phase: mitte.phase, deklination: mitte.deklination },
+      lagen: teile.map((abschnitt) => ({
+        abschnitt,
+        lage: { zeichen: abschnitt.zeichen, zunehmend: abschnitt.zunehmend, vollmondtag: phase?.art === 'voll', neumondtag: phase?.art === 'neu', vorVollmond, freitag },
+      })),
+    });
+    d = plusTage(d, 1);
+  }
+  speicher = { jahr: JAHR, von, bis, wechsel: w, phasen: p, apsiden: a, abschnitte, tage, index: new Map(tage.map((t, i) => [t.iso, i])) };
+  return speicher;
+}
+
+export interface Spanne { von: number; bis: number; stufe: Stufe }
+
+/** Bewertung einer Tätigkeit über den Tag, benachbarte gleiche Abschnitte verschmolzen. */
+export function spannen(tag: Tag, t: Taetigkeit): Spanne[] {
+  const aus: Spanne[] = [];
+  for (const { abschnitt, lage } of tag.lagen) {
+    const stufe = bewerte(t, lage);
+    const letzte = aus.at(-1);
+    if (letzte && letzte.stufe === stufe) letzte.bis = abschnitt.bis;
+    else aus.push({ von: abschnitt.von, bis: abschnitt.bis, stufe });
+  }
+  return aus;
+}
+
+export interface Rat { t: Taetigkeit; stufe: Stufe; von?: number; bis?: number }
+
+/** Wach sind die meisten zwischen 6 und 22 Uhr, kürzere Reste nachts zählen nicht. */
+const WACH_VON = 6 * 3600_000;
+const WACH_BIS = 22 * 3600_000;
+const MINDESTENS = 90 * 60_000;
+
+export function rat(tag: Tag, t: Taetigkeit): Rat[] {
+  const a = tag.start + WACH_VON;
+  const b = tag.start + WACH_BIS;
+  const tags = spannen(tag, t)
+    .map((s) => ({ ...s, wach: Math.min(s.bis, b) - Math.max(s.von, a) }))
+    .filter((s) => s.wach >= MINDESTENS);
+  return tags
+    .filter((s) => s.stufe !== 0)
+    .map((s) => ({
+      t, stufe: s.stufe,
+      von: s.von > a ? s.von : undefined,
+      bis: s.bis < b ? s.bis : undefined,
+    }));
+}
+
+/** Gilt eine Tätigkeit teils als „besonders gut“, teils als „gut“, bleibt nur der bessere Teil stehen. */
+export const tagesrat = (tag: Tag): Rat[] => TAETIGKEITEN.flatMap((t) => {
+  const r = rat(tag, t);
+  return r.some((x) => x.stufe === 2) ? r.filter((x) => x.stufe !== 1) : r;
+});
+
+/** Beste Stufe, die am Tag mindestens 90 wache Minuten gilt. */
+export function tagesstufe(tag: Tag, t: Taetigkeit): Stufe {
+  const r = rat(tag, t).map((x) => x.stufe);
+  if (r.includes(2)) return 2;
+  if (r.includes(1)) return 1;
+  if (r.includes(-1)) return -1;
+  return 0;
+}
+
+export function heuteIndex(jetzt = Date.now()): number | undefined {
+  return kalender().index.get(iso(zuDatum(jetzt)));
+}
+
+export const monatsTage = (m: number) => {
+  const k = kalender();
+  const erster = k.index.get(iso({ j: JAHR, m, t: 1 }))!;
+  return k.tage.slice(erster, erster + tageImMonat(JAHR, m));
+};

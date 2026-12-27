@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { kalender, rat, tagesstufe } from '../shared/kalender.ts';
+import { QUELLEN, TAETIGKEITEN, bewerte, taetigkeit, type Lage } from '../shared/regeln.ts';
+import { zeichenIndex, type ZeichenId } from '../shared/zeichen.ts';
+import { feiertage } from '../shared/feiertage.ts';
+
+const lage = (z: ZeichenId, mond: 'zu' | 'ab', mehr: Partial<Lage> = {}): Lage => ({ zeichen: zeichenIndex(z), zunehmend: mond === 'zu', vollmondtag: false, neumondtag: false, vorVollmond: false, freitag: false, ...mehr });
+const stufe = (id: string, l: Lage) => bewerte(taetigkeit(id)!, l);
+const tag = (iso: string) => { const k = kalender(); return k.tage[k.index.get(iso)!]!; };
+
+describe('Regelwerk gegen die Blätter des Papierkalenders', () => {
+  it('Jungfrau, abnehmend (7./8. Januar 2026)', () => {
+    const l = lage('jungfrau', 'ab');
+    for (const id of ['haare-schneiden', 'dauerwelle', 'nagelpflege', 'waesche-waschen', 'malen', 'duengen', 'umtopfen', 'jaeten', 'zahnarzt', 'wurzelgemuese', 'schaedlinge', 'hausputz']) expect(stufe(id, l), id).toBeGreaterThan(0);
+    for (const id of ['lueften', 'einkochen', 'ernten']) expect(stufe(id, l), id).toBe(-1);
+  });
+  it('Krebs am Vollmondtag (24. Dezember 2026)', () => {
+    const l = lage('krebs', 'ab', { vollmondtag: true });
+    for (const id of ['waesche-waschen', 'fenster-putzen', 'giessen', 'rasen', 'blattgemuese', 'leicht-essen', 'nagelpflege']) expect(stufe(id, l), id).toBeGreaterThan(0);
+    for (const id of ['haare-schneiden', 'malen', 'eingriffe', 'ernten', 'einkochen']) expect(stufe(id, l), id).toBe(-1);
+  });
+  it('Zwillinge, zunehmend (22./23. Dezember 2026)', () => {
+    const l = lage('zwillinge', 'zu');
+    for (const id of ['lueften', 'backen', 'gesichtspflege', 'haare-faerben', 'umraeumen', 'blumen', 'eingewachsene-naegel']) expect(stufe(id, l), id).toBeGreaterThan(0);
+    for (const id of ['giessen', 'duengen']) expect(stufe(id, l), id).toBe(-1);
+  });
+  it('Stier, zunehmend (20./21. Dezember 2026)', () => {
+    const l = lage('stier', 'zu');
+    for (const id of ['haare-faerben', 'gesichtspflege', 'umraeumen']) expect(stufe(id, l), id).toBeGreaterThan(0);
+    for (const id of ['duengen', 'lueften']) expect(stufe(id, l), id).toBe(-1);
+  });
+});
+
+describe('Regelwerk gegen veröffentlichte Kalender für 2027', () => {
+  it('Haare schneiden im Januar: 22. bis 26. sehr günstig, Krebs und Fische nicht (mondzahl.de)', () => {
+    const t = taetigkeit('haare-schneiden')!;
+    for (const d of ['22', '23', '24', '25', '26']) expect(tagesstufe(tag(`2027-01-${d}`), t), d).toBe(2);
+    for (const d of ['12', '13', '21']) expect(tagesstufe(tag(`2027-01-${d}`), t), d).toBe(-1);
+  });
+  it('Haarschnitt-Fenster Februar bis Juni enthalten die Termine von nicolehusermann.ch', () => {
+    const t = taetigkeit('haare-schneiden')!;
+    for (const d of ['02-20', '02-21', '03-20', '03-21', '04-16', '04-17', '05-13', '05-14', '06-09', '06-10', '06-11']) expect(tagesstufe(tag(`2027-${d}`), t), d).toBe(2);
+  });
+  it('nennt am Tag eines Zeichenwechsels die Uhrzeit', () => {
+    const r = rat(tag('2027-01-22'), taetigkeit('haare-schneiden')!);
+    expect(r.map((x) => x.stufe)).toEqual([-1, 2]);
+    expect(r[1]!.von).toBeDefined();
+  });
+});
+
+describe('Datenpflege', () => {
+  it('jede Tätigkeit hat eindeutige Kennung, Regel und belegte Quelle', () => {
+    expect(new Set(TAETIGKEITEN.map((t) => t.id)).size).toBe(TAETIGKEITEN.length);
+    for (const t of TAETIGKEITEN) { expect(t.quellen.length, t.id).toBeGreaterThan(0); t.quellen.forEach((q) => expect(QUELLEN[q]).toBeDefined()); }
+  });
+  it('kennt die Feiertage 2027', () => {
+    const f = feiertage(2027);
+    expect(f.get('2027-03-28')).toBe('Ostersonntag');
+    expect(f.get('2027-05-06')).toBe('Christi Himmelfahrt');
+    expect(f.get('2027-05-17')).toBe('Pfingstmontag');
+    expect(f.get('2027-11-28')).toBe('1. Advent');
+    expect(f.get('2027-12-19')).toBe('4. Advent');
+  });
+});
