@@ -9,7 +9,6 @@ import { GRUND } from '../lib/farben.ts';
 import { ruhig, useLeinwand } from '../lib/leinwand.ts';
 import { Relief, blickwinkel, rgb, schleife, type Quad } from '../lib/relief.ts';
 import { Mond, type MondGriff } from './Mond.tsx';
-import { Wetter } from './Wetter.tsx';
 
 const mittag = (i: number) => { const t = kalender().tage[i]!; return (t.start + t.ende) / 2; };
 const masse = (b: number, h: number) => ({ proTag: b < 720 ? Math.max(118, b * 0.36) : Math.min(300, b * 0.19), radius: Math.min(h * 0.235, b < 720 ? b * 0.25 : 190) });
@@ -166,7 +165,6 @@ export function Zeitband({ tag, onTag, onRuhe, ref, children }: { tag: number; o
       <canvas ref={figuren} className="ebene bild" aria-hidden="true" />
       <div className="mondhuelle" ref={huelle}><Mond ref={mond} /></div>
       <canvas ref={land} className="ebene bild" aria-hidden="true" />
-      <Wetter monat={info.datum.m} />
       <div
         className="griff" role="slider" tabIndex={0} aria-label="Tag wählen" aria-valuemin={1} aria-valuemax={365} aria-valuenow={tag + 1}
         aria-valuetext={`${kurz(info.datum)}, Mond ${ZEICHEN[info.zeichen]!.im}, ${info.zunehmend ? 'zunehmend' : 'abnehmend'}`}

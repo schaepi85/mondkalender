@@ -4,7 +4,6 @@ import { kalender, monatsTage } from '../../shared/kalender.ts';
 import { Relief, blickwinkel, schleife, rgb } from '../lib/relief.ts';
 import { ruhig } from '../lib/leinwand.ts';
 import { Mond, type MondGriff } from './Mond.tsx';
-import { Wetter } from './Wetter.tsx';
 
 const SEITEN = 949 / 3033, DAUER = 26000;
 
@@ -39,7 +38,6 @@ export function Panorama({ monat, children }: { monat: number; children: React.R
     <section className="panorama" ref={ref}>
       <div className="mondhuelle" ref={huelle}><Mond ref={mond} /></div>
       <canvas ref={land} className="ebene" aria-hidden="true" />
-      <Wetter monat={monat} />
       <div className="panoramatext">{children}</div>
     </section>
   );
