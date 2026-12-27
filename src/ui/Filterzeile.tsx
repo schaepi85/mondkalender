@@ -3,8 +3,9 @@ import { useMemo } from 'react';
 import { heuteIndex, kalender, rat, tagesstufe } from '../../shared/kalender.ts';
 import { HINWEISE, taetigkeit } from '../../shared/regeln.ts';
 import { alsIcs } from '../../shared/ics.ts';
-import { kurz, uhr } from '../../shared/zeit.ts';
+import { MONATE, kurz, uhr } from '../../shared/zeit.ts';
 import type { Geh } from '../lib/weg.ts';
+import { Gegenstand } from '../ui/Gegenstand.tsx';
 
 const VORSCHAU = import.meta.env.MODE === 'vorschau';
 
@@ -27,8 +28,9 @@ export function Filterzeile({ id, geh }: { id: string; geh: Geh }) {
   };
   return (
     <div className="filterzeile">
+      <Gegenstand id={id} key={id} />
       <div>
-        <p className="regel">{t.regel}</p>
+        <p className="regel">{t.regel}{t.zeit && ` Gezeigt von ${MONATE[t.zeit[0] - 1]} bis ${MONATE[t.zeit[1] - 1]}.`}</p>
         {t.hinweis && <p className="klein">{HINWEISE[t.hinweis]}</p>}
       </div>
       <div>

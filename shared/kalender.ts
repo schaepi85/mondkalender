@@ -87,6 +87,7 @@ export function kalender(): Kalender {
   return speicher;
 }
 
+export type { Stufe };
 export interface Spanne { von: number; bis: number; stufe: Stufe }
 
 /** Bewertung einer Tätigkeit über den Tag, benachbarte gleiche Abschnitte verschmolzen. */
@@ -109,6 +110,7 @@ const WACH_BIS = 22 * 3600_000;
 const MINDESTENS = 90 * 60_000;
 
 export function rat(tag: Tag, t: Taetigkeit): Rat[] {
+  if (t.zeit && (tag.datum.m < t.zeit[0] || tag.datum.m > t.zeit[1])) return [];
   const a = tag.start + WACH_VON;
   const b = tag.start + WACH_BIS;
   const tags = spannen(tag, t)

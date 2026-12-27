@@ -21,12 +21,11 @@ export function JahrSicht({ filter, geh, ersetze }: { filter?: string; geh: Geh;
   return (
     <main className="seite jahr">
       <Wahl wert={filter} onWahl={(t) => ersetze({ sicht: 'jahr', t })} />
-      {filter ? <Filterzeile id={filter} geh={geh} /> : <p className="einleitung">Zwölf Monate, 365 Monde. Die Farbe zeigt das Element des Tages, die Linie den auf- und absteigenden Mond.
-        <span className="legende elemente"><span><i className="muster feuer" />Feuer, Frucht</span><span><i className="muster erde" />Erde, Wurzel</span><span><i className="muster luft" />Luft, Blüte</span><span><i className="muster wasser" />Wasser, Blatt</span></span></p>}
+      {filter ? <Filterzeile id={filter} geh={geh} /> : <p className="einleitung"><span className="legende elemente"><span><i className="muster feuer" />Feuer, Frucht</span><span><i className="muster erde" />Erde, Wurzel</span><span><i className="muster luft" />Luft, Blüte</span><span><i className="muster wasser" />Wasser, Blatt</span></span></p>}
       <div className="monate" ref={ref} data-n={n}>
         {reihen.map((tage, i) => (
           <section key={i}>
-            <h2><button onClick={() => geh({ sicht: 'monat', monat: i + 1, t: filter })}>{MONATE[i]}</button></h2>
+            <h2 style={{ backgroundImage: `url(${import.meta.env.BASE_URL}bild/klein-monat-${i + 1}.webp)` }}><button onClick={() => geh({ sicht: 'monat', monat: i + 1, t: filter })}>{MONATE[i]}</button></h2>
             <div>{teile(tage, n).map((r, j) => <Reihe key={`${n}-${j}`} tage={r} filter={filter} geh={geh} />)}</div>
           </section>
         ))}

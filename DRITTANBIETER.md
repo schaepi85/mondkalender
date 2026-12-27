@@ -1,21 +1,8 @@
 # Fremde Inhalte
 
 - Mondkarten: NASA's Scientific Visualization Studio, CGI Moon Kit (gemeinfrei), https://svs.gsfc.nasa.gov/4720
-- Sternbildlinien und Sternhelligkeiten: d3-celestial, BSD-3-Clause, siehe unten
+- Erdkarten Tag und Nacht: NASA Blue Marble und Black Marble (gemeinfrei), entnommen aus dem Beispielmaterial von three-globe (MIT)
+- Tiefenkarten der Gemälde: berechnet mit Depth Anything V2 Small (Apache-2.0), das Modell selbst liegt nicht im Projekt
+- 3D-Modell der Himmelsuhr: three.js (MIT)
 - Schriften Texturina und Schibsted Grotesk: SIL Open Font License 1.1
-- Kräuter- und Steinbilder: mit KI erzeugt (Higgsfield), Dezember 2026
-
-## d3-celestial
-
-Copyright (c) 2015, Olaf Frohn
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+- Alle Gemälde (Landschaften, Gegenstände, Tierkreis, Körper, Pflanzen, Steine): mit KI erzeugt (Higgsfield), Dezember 2026

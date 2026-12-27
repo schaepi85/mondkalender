@@ -54,6 +54,12 @@ astronomy-engine lässt bei Mondphasen die Aberration des Sonnenlichts weg. Das 
 | Garten | Rasen mähen | Wassertage: Das Gras wächst dicht nach. | papier |
 | Garten | Kräuter sammeln | Bei zunehmendem Mond, am besten im Skorpion. Trocknen bei abnehmendem Mond an Lufttagen. | landwirt |
 
+### Gartenzeit
+
+Die Quellen nennen zu den Gartenregeln keine Jahreszeit. Damit im Dezember nicht „Rasen mähen“ erscheint, hat jede Gartentätigkeit außer Gießen und Schneiden ein Feld `zeit` mit dem ersten und letzten Monat. Das ist eine eigene Setzung nach der üblichen Gartenzeit in Mitteleuropa, keine Überlieferung. Außerhalb gibt es weder „gut“ noch „lieber nicht“.
+
+Düngen März bis September, Wurzelgemüse März bis August, Salat Februar bis September, Blumen März bis September, Tomaten, Bohnen und Beeren April bis Oktober, Umtopfen Februar bis Oktober, Jäten März bis November, Ernten Juni bis November, Schädlinge März bis Oktober, Rasen März bis November, Kräuter April bis Oktober.
+
 ## Quellen
 
 - **papier**: Mondkalender 2026 (Papierausgabe, fünf Blätter als Vorlage)

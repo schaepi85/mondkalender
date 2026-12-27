@@ -1,39 +1,85 @@
 import { animate, type AnimationPlaybackControls } from 'motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { TAG, kurz } from '../../shared/zeit.ts';
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import { TAG, kurz, tageImMonat } from '../../shared/zeit.ts';
 import { kalender } from '../../shared/kalender.ts';
 import { ZEICHEN } from '../../shared/zeichen.ts';
-import { phasenbild, yVon, zeichneHeld } from '../lib/band.ts';
+import { mondstand } from '../../shared/himmel.ts';
+import { phasenbild, yVon, zeichneHimmel, zeichneLineal, type Feld } from '../lib/band.ts';
+import { GRUND } from '../lib/farben.ts';
 import { ruhig, useLeinwand } from '../lib/leinwand.ts';
+import { Relief, blickwinkel, rgb, schleife, type Quad } from '../lib/relief.ts';
 import { Mond, type MondGriff } from './Mond.tsx';
+import { Wetter } from './Wetter.tsx';
 
 const mittag = (i: number) => { const t = kalender().tage[i]!; return (t.start + t.ende) / 2; };
-const masse = (b: number) => ({ proTag: b < 720 ? Math.max(118, b * 0.36) : Math.min(300, b * 0.19), radius: b < 720 ? b * 0.26 : Math.min(200, b * 0.122) });
+const masse = (b: number, h: number) => ({ proTag: b < 720 ? Math.max(118, b * 0.36) : Math.min(300, b * 0.19), radius: Math.min(h * 0.235, b < 720 ? b * 0.25 : 190) });
+const SEITEN = 949 / 3033;
 let schonGezeigt = false;
 
-/** Das Mondband der Tagesansicht: ziehen, scrollen, Pfeiltasten. */
-export function Zeitband({ tag, onTag, onRuhe }: { tag: number; onTag: (i: number) => void; onRuhe: (i: number) => void }) {
+export interface BandGriff { fahre(i: number): void }
+
+/** Die Szene der Tagesansicht: Himmel, Tierkreisfiguren als Relief, Mond, Landschaft mit Tiefe. Ziehen bewegt die Zeit. */
+export function Zeitband({ tag, onTag, onRuhe, ref, children }: { tag: number; onTag: (i: number) => void; onRuhe: (i: number) => void; ref: Ref<BandGriff>; children?: React.ReactNode }) {
   const k = kalender();
   const t = useRef(mittag(tag));
   const mond = useRef<MondGriff>(null);
   const huelle = useRef<HTMLDivElement>(null);
+  const szene = useRef<HTMLElement>(null);
+  const figuren = useRef<HTMLCanvasElement>(null);
+  const land = useRef<HTMLCanvasElement>(null);
   const lauf = useRef<AnimationPlaybackControls>(undefined);
   const gemeldet = useRef(tag);
+  const stand = useRef({ felder: [] as Feld[], mx: 0, my: 0, radius: 100, licht: 0.5 });
   const [gezogen, setGezogen] = useState(schonGezeigt);
 
-  const [leinwand, neu] = useLeinwand((c, b, h) => {
-    const { proTag, radius } = masse(b);
-    const m = zeichneHeld(c, b, h, t.current, proTag, radius);
-    const el = huelle.current;
-    if (el) { el.style.width = el.style.height = `${radius * 2}px`; el.style.transform = `translate(${b / 2 - radius}px, ${yVon(m, t.current) - radius}px)`; }
+  const [lineal, neuLineal] = useLeinwand((c, b, h) => zeichneLineal(c, b, h, t.current, masse(b, innerHeight).proTag), []);
+  const [leinwand, neuHimmel] = useLeinwand((c, b, h) => {
+    const { proTag, radius } = masse(b, h);
+    const { masse: m, felder } = zeichneHimmel(c, b, h, t.current, proTag, radius);
+    const y = yVon(m, t.current), el = huelle.current;
+    stand.current = { felder, mx: b / 2, my: y, radius, licht: (1 - Math.cos((mondstand(t.current).phase * Math.PI) / 180)) / 2 };
+    if (el) { el.style.width = el.style.height = `${radius * 2}px`; el.style.transform = `translate(${b / 2 - radius}px, ${y - radius}px)`; }
     mond.current?.setze(t.current);
   }, []);
+  const neu = () => { neuHimmel(); neuLineal(); };
 
-  const indexVon = (ms: number) => {
-    const i = Math.round((ms - mittag(0)) / TAG);
-    return Math.max(0, Math.min(k.tage.length - 1, i));
-  };
+  // Räumliche Ebenen
+  useEffect(() => {
+    let malRef: ((zeit: number) => void) | undefined;
+    const anstoss = () => malRef?.(performance.now());
+    const fig = Relief.neu(figuren.current!, anstoss), lan = Relief.neu(land.current!, anstoss);
+    let farbe: [number, number, number] | undefined;
+    const mal = (zeit: number) => {
+      const el = szene.current!, b = el.clientWidth, h = el.clientHeight, s = stand.current;
+      const [bx, by] = ruhig() ? [0, 0] : blickwinkel(zeit);
+      const licht = 0.35 + s.licht * 0.65;
+      fig?.zeichne(s.felder.map(({ zeichen: z, x0, x1 }): Quad => {
+        const g = Math.min((x1 - x0) * 0.86, h * (b < 720 ? 0.4 : 0.5)), halb = g * 0.42;
+        let cx = (x0 + x1) / 2;
+        const weg = s.radius + halb * 0.72, dx = cx - s.mx;
+        if (Math.abs(dx) < weg) { const seite = dx >= 0 ? 1 : -1, platz = seite > 0 ? x1 - halb - cx : cx - halb - x0; cx += seite * Math.max(0, Math.min(weg - Math.abs(dx), platz + halb * 0.3)); }
+        const zelle: [number, number, number, number] = [(z % 4) / 4, Math.floor(z / 4) / 3, 1 / 4, 1 / 3];
+        return { bild: 'bild/tierkreis', tiefe: 'bild/tiefe-tierkreis', x: cx - g / 2, y: h * (b < 720 ? 0.41 : 0.45) - g / 2, w: g, h: g, zelle, schub: [bx * 0.05, by * 0.04], dreh: [bx * 0.3, by * 0.12],
+          licht: [s.mx, s.my, 190], grund: 0.2, kraft: 0.95 * licht + 0.15, form: 7, deckung: 0.78, dunst: 0.55, nebel: rgb(GRUND[ZEICHEN[z]!.element]) };
+      }));
+      const d = new Date(t.current + TAG / 24), m = d.getUTCMonth(), tg = d.getUTCDate() - 1 + d.getUTCHours() / 24, len = tageImMonat(k.jahr, m + 1);
+      const mitte = s.felder.find((f) => f.x0 <= s.mx && f.x1 > s.mx), ziel = rgb(GRUND[ZEICHEN[mitte?.zeichen ?? 0]!.element]);
+      farbe = farbe ? (farbe.map((v, i) => v + (ziel[i]! - v) * 0.08) as [number, number, number]) : ziel;
+      const w = Math.max(b * 1.14, (h * 0.5) / SEITEN), hh = w * SEITEN;
+      const ebene = (monat: number, f: number, deckung: number): Quad => ({ bild: `bild/monat-${monat + 1}`, tiefe: `bild/tiefe-monat-${monat + 1}`, x: -(w - b) * Math.max(0, Math.min(1, f)), y: h - hh + 2, w, h: hh,
+        schub: [bx * 0.014 + (f - 0.5) * 0.075, by * 0.018], mitte: 0.1, licht: [s.mx, s.my + 30, 240], grund: 0.42 + s.licht * 0.2, kraft: 0.5 + s.licht * 0.75, form: 5, dunst: 0.62, nebel: farbe!.map((v) => v * 1.15) as [number, number, number], unten: 1, deckung });
+      const q = [ebene(m, tg / len, 1)];
+      const rest = len - tg;
+      if (rest < 0.6 && m < 11) q.unshift({ ...ebene(m + 1, 0, 1) }), (q[1]!.deckung = rest / 0.6);
+      lan?.zeichne(q);
+      if (rest < 6 && m < 11) lan?.vorladen(`bild/monat-${m + 2}`, `bild/tiefe-monat-${m + 2}`);
+    };
+    malRef = mal;
+    const stopp = schleife(szene.current!, mal, ruhig());
+    return () => { stopp(); malRef = undefined; fig?.schluss(); lan?.schluss(); };
+  }, []);
+
+  const indexVon = (ms: number) => Math.max(0, Math.min(k.tage.length - 1, Math.round((ms - mittag(0)) / TAG)));
   const setze = (ms: number) => {
     t.current = Math.max(mittag(0) - TAG * 0.4, Math.min(mittag(364) + TAG * 0.4, ms));
     neu();
@@ -44,24 +90,24 @@ export function Zeitband({ tag, onTag, onRuhe }: { tag: number; onTag: (i: numbe
     lauf.current?.stop();
     const ziel = mittag(i);
     if (sofort || ruhig()) { setze(ziel); onRuhe(i); return; }
-    lauf.current = animate(t.current, ziel, { type: 'spring', visualDuration: 0.45, bounce: 0, velocity: tempo, restDelta: TAG / 2000, restSpeed: TAG / 200, onUpdate: setze, onComplete: () => onRuhe(i) });
+    lauf.current = animate(t.current, ziel, { type: 'spring', visualDuration: 0.5, bounce: 0, velocity: tempo, restDelta: TAG / 2000, restSpeed: TAG / 200, onUpdate: setze, onComplete: () => onRuhe(i) });
   };
+  useImperativeHandle(ref, () => ({ fahre: (i) => fahre(Math.max(0, Math.min(364, i))) }));
 
-  // Beim ersten Öffnen läuft der Mond sechs Tage bis zum gewählten Tag: zeigt, dass das Band beweglich ist.
+  // Beim ersten Öffnen läuft der Mond eine Woche bis zum gewählten Tag
   useLayoutEffect(() => {
     if (schonGezeigt || ruhig()) { schonGezeigt = true; return; }
     schonGezeigt = true;
     const ziel = mittag(tag);
-    t.current = ziel - 6 * TAG; neu();
-    lauf.current = animate(t.current, ziel, { duration: 1.9, ease: [0.23, 1, 0.32, 1], onUpdate: (ms) => { t.current = ms; neu(); } });
+    t.current = ziel - 7 * TAG; neu();
+    lauf.current = animate(t.current, ziel, { duration: 2.4, ease: [0.23, 1, 0.32, 1], onUpdate: (ms) => { t.current = ms; neu(); } });
     return () => { lauf.current?.stop(); t.current = ziel; };
   }, []);
   useEffect(() => { if (tag !== gemeldet.current) { gemeldet.current = tag; lauf.current?.stop(); t.current = mittag(tag); neu(); } }, [tag]);
   useEffect(() => { phasenbild.decode().then(neu).catch(() => undefined); }, []);
 
-  // Zeigersteuerung
   const zug = useRef<{ x: number; t: number; weit: boolean; spur: [number, number][] }>(undefined);
-  const msProPx = () => TAG / masse(leinwand.current!.clientWidth).proTag;
+  const msProPx = () => TAG / masse(leinwand.current!.clientWidth, leinwand.current!.clientHeight).proTag;
   const ab = (e: React.PointerEvent) => {
     if (e.button) return;
     lauf.current?.stop();
@@ -91,10 +137,8 @@ export function Zeitband({ tag, onTag, onRuhe }: { tag: number; onTag: (i: numbe
     const tempo = -px * msProPx() * 1000;
     fahre(indexVon(t.current + tempo * 0.28), tempo);
   };
-
-  // Trackpad waagerecht
   useEffect(() => {
-    const el = leinwand.current!;
+    const el = szene.current!;
     let ende: ReturnType<typeof setTimeout>;
     const rad = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
@@ -105,7 +149,6 @@ export function Zeitband({ tag, onTag, onRuhe }: { tag: number; onTag: (i: numbe
     el.addEventListener('wheel', rad, { passive: false });
     return () => { el.removeEventListener('wheel', rad); clearTimeout(ende); };
   }, []);
-
   const taste = (e: React.KeyboardEvent) => {
     const s = { ArrowLeft: -1, ArrowRight: 1, PageUp: -7, PageDown: 7, Home: -400, End: 400 }[e.key];
     if (!s) return;
@@ -115,16 +158,19 @@ export function Zeitband({ tag, onTag, onRuhe }: { tag: number; onTag: (i: numbe
   const info = k.tage[tag]!;
 
   return (
-    <section className="zeitband" aria-label="Mondband">
-      <canvas
-        ref={leinwand} role="slider" tabIndex={0} aria-label="Tag wählen" aria-valuemin={1} aria-valuemax={365} aria-valuenow={tag + 1}
+    <section className="szene" aria-label="Mond, Himmel und Landschaft" ref={szene}>
+      <canvas ref={leinwand} className="ebene" aria-hidden="true" />
+      <canvas ref={figuren} className="ebene" aria-hidden="true" />
+      <div className="mondhuelle" ref={huelle}><Mond ref={mond} /></div>
+      <canvas ref={land} className="ebene" aria-hidden="true" />
+      <Wetter monat={info.datum.m} />
+      <div
+        className="griff" role="slider" tabIndex={0} aria-label="Tag wählen" aria-valuemin={1} aria-valuemax={365} aria-valuenow={tag + 1}
         aria-valuetext={`${kurz(info.datum)}, Mond ${ZEICHEN[info.zeichen]!.im}, ${info.zunehmend ? 'zunehmend' : 'abnehmend'}`}
         onPointerDown={ab} onPointerMove={hin} onPointerUp={auf} onPointerCancel={auf} onKeyDown={taste}
       />
-      <div className="mondhuelle" ref={huelle}><Mond ref={mond} /></div>
-      <button className="pfeil links" aria-label="Einen Tag zurück" disabled={tag === 0} onClick={() => fahre(tag - 1)}><ChevronLeft /></button>
-      <button className="pfeil rechts" aria-label="Einen Tag weiter" disabled={tag === 364} onClick={() => fahre(tag + 1)}><ChevronRight /></button>
-      <p className="ziehhinweis" data-weg={gezogen || undefined}>Ziehen, um durch das Jahr zu gehen</p>
+      <div className="szenentext">{children}<p className="ziehhinweis" data-weg={gezogen || undefined}>Ziehen, um durch das Jahr zu gehen</p></div>
+      <canvas ref={lineal} className="lineal" aria-hidden="true" />
     </section>
   );
 }

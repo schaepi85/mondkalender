@@ -1,7 +1,7 @@
 import { ChevronDown, X } from 'lucide-react';
 import { useRef } from 'react';
 import { BEREICHE, TAETIGKEITEN, taetigkeit, type Bereich } from '../../shared/regeln.ts';
-import { Ersatz, ZEICHNUNG } from './icons.ts';
+import { Gegenstand } from './Gegenstand.tsx';
 
 /** „Gute Tage für …“ als Satz mit Auswahl. */
 export function Wahl({ wert, onWahl, neben = false }: { wert?: string; onWahl: (id?: string) => void; neben?: boolean }) {
@@ -20,10 +20,7 @@ export function Wahl({ wert, onWahl, neben = false }: { wert?: string; onWahl: (
           <section key={b}>
             <h2>{BEREICHE[b]}</h2>
             <ul>
-              {TAETIGKEITEN.filter((x) => x.bereich === b).map((x) => {
-                const Z = ZEICHNUNG[x.id] ?? Ersatz;
-                return <li key={x.id}><button aria-pressed={x.id === wert} onClick={() => nimm(x.id)}><Z aria-hidden="true" />{x.name}</button></li>;
-              })}
+              {TAETIGKEITEN.filter((x) => x.bereich === b).map((x) => <li key={x.id}><button aria-pressed={x.id === wert} onClick={() => nimm(x.id)}><Gegenstand id={x.id} />{x.name}</button></li>)}
             </ul>
           </section>
         ))}

@@ -4,7 +4,6 @@ import { deklination } from '../../shared/himmel.ts';
 import { kalender, type Tag } from '../../shared/kalender.ts';
 import { bewerte, type Stufe, type Taetigkeit } from '../../shared/regeln.ts';
 import { GRUND, MOND, NACHT } from './farben.ts';
-import sternbilder from './sternbilder.json';
 
 /** Deklination vorab in 3-Stunden-Schritten, dazwischen linear: genügt für eine glatte Linie. */
 const SCHRITT = TAG / 8;
@@ -52,80 +51,83 @@ export function zeichneWelle(c: CanvasRenderingContext2D, m: Bandmass, staerke: 
   c.globalAlpha = deckung; c.strokeStyle = MOND; c.lineWidth = staerke; c.lineJoin = 'round'; c.stroke(); c.globalAlpha = 1;
 }
 
-function zeichneSternbild(c: CanvasRenderingContext2D, zeichen: number, x: number, y: number, g: number, deckung: number) {
-  const s = sternbilder[zeichen]!;
-  c.save(); c.translate(x, y); c.strokeStyle = MOND; c.fillStyle = MOND; c.lineWidth = 1;
-  c.globalAlpha = deckung * 0.34; c.beginPath();
-  for (const l of s.linien) l.forEach((i, n) => { const [a, b] = s.sterne[i]! as [number, number, number]; if (n) c.lineTo(a * g, b * g); else c.moveTo(a * g, b * g); });
-  c.stroke(); c.globalAlpha = deckung * 0.85;
-  for (const [a, b, mag] of s.sterne as [number, number, number][]) { c.beginPath(); c.arc(a * g, b * g, Math.max(0.9, 3.6 - mag * 0.55), 0, 7); c.fill(); }
-  c.restore();
-}
+export interface Feld { zeichen: number; x0: number; x1: number }
 
-/** Das große Band der Tagesansicht. Der Hauptmond liegt als WebGL-Fläche darüber. */
-export function zeichneHeld(c: CanvasRenderingContext2D, breite: number, hoch: number, t: number, proTag: number, radius: number): Bandmass {
+/** Feste Sterne je Tag, damit der Himmel beim Ziehen mitwandert. */
+const stern = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/** Himmel der Tagesansicht: Farbfelder, Sterne, Mondbahn, Namen. Figuren, Mond und Landschaft liegen als eigene Flächen darüber. */
+export function zeichneHimmel(c: CanvasRenderingContext2D, breite: number, hoch: number, t: number, proTag: number, radius: number): { masse: Bandmass; felder: Feld[] } {
   const msProPx = TAG / proTag;
-  const m: Bandmass = { breite, hoehe: hoch, von: t - (breite / 2) * msProPx, msProPx, mitte: hoch * 0.57, ausschlag: hoch * 0.085 };
-  const bis = m.von + breite * msProPx;
   const klein = breite < 720;
+  const m: Bandmass = { breite, hoehe: hoch, von: t - (breite / 2) * msProPx, msProPx, mitte: hoch * (klein ? 0.4 : 0.415), ausschlag: hoch * 0.055 };
+  const bis = m.von + breite * msProPx;
   zeichneFelder(c, m);
+  const g = c.createLinearGradient(0, 0, 0, hoch); g.addColorStop(0, `rgba(${NACHT}, 0.42)`); g.addColorStop(0.5, `rgba(${NACHT}, 0.08)`); g.addColorStop(1, `rgba(${NACHT}, 0)`);
+  c.fillStyle = g; c.fillRect(0, 0, breite, hoch);
 
-  // Zeichenfelder: Name klebt links, solange sein Feld im Bild ist
+  c.fillStyle = MOND;
+  for (let d = Math.floor(m.von / TAG) - 1; d < bis / TAG + 1; d++) for (let i = 0; i < 26; i++) {
+    const x = (d * TAG + stern(d, i) * TAG - m.von) / msProPx, y = stern(d, i + 40) * hoch * 0.7, s = stern(d, i + 80);
+    c.globalAlpha = 0.18 + s * 0.6; const r = 0.5 + s * s * s * 1.7; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  }
+  c.globalAlpha = 1;
+
   const k = kalender();
-  const felder: { zeichen: number; von: number; bis: number }[] = [];
+  const roh: { zeichen: number; von: number; bis: number }[] = [];
   for (const a of k.abschnitte) {
     if (a.bis <= m.von - 4 * TAG || a.von >= bis + 4 * TAG) continue;
-    const l = felder.at(-1);
-    if (l && l.zeichen === a.zeichen) l.bis = a.bis; else felder.push({ zeichen: a.zeichen, von: a.von, bis: a.bis });
+    const l = roh.at(-1);
+    if (l && l.zeichen === a.zeichen) l.bis = a.bis; else roh.push({ zeichen: a.zeichen, von: a.von, bis: a.bis });
   }
   const rand = klein ? 20 : 48;
-  const gross = klein ? 38 : Math.min(80, breite * 0.052);
-  for (const f of felder) {
+  const gross = klein ? 34 : Math.min(62, breite * 0.043);
+  const felder: Feld[] = [];
+  for (const f of roh) {
     const x0 = (f.von - m.von) / msProPx, x1 = (f.bis - m.von) / msProPx;
     if (x1 < -200 || x0 > breite + 200) continue;
-    zeichneSternbild(c, f.zeichen, (x0 + x1) / 2, m.mitte, Math.min((x1 - x0) * 0.78, hoch * 0.6), 0.9);
+    felder.push({ zeichen: f.zeichen, x0, x1 });
     c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0 - 6, hoch); c.clip();
     c.fillStyle = MOND; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     c.font = `500 ${gross}px "Texturina Variable", serif`;
-    const name = ZEICHEN[f.zeichen]!.name;
-    const bn = c.measureText(name).width;
+    const name = ZEICHEN[f.zeichen]!.name, bn = c.measureText(name).width;
     let x = Math.min(Math.max(x0 + (klein ? 14 : 28), rand), x1 - bn - (klein ? 14 : 28));
     if (!klein) {
-      // Der Name weicht dem großen Mond nach rechts aus und wechselt erst dann die Seite, wenn links Platz ist
       const l = breite / 2 - radius - 26, r = breite / 2 + radius + 26;
       if (x + bn > l && x < r && r + bn + 10 <= x1) { const s = Math.min(1, (x + bn - l) / 70); x += (r - x) * s * s * (3 - 2 * s); }
     }
-    const y = klein ? 96 : 108 + gross * 0.42;
+    const y = klein ? 92 : 104 + gross * 0.42;
     c.fillText(name, x, y);
     c.font = `450 ${klein ? 14 : 16}px "Schibsted Grotesk Variable", sans-serif`; c.globalAlpha = 0.86;
     const beginn = zuDatum(f.von);
-    c.fillText(`ab ${WT[wochentag(beginn)]} ${beginn.t}.${beginn.m}., ${uhr(f.von)} Uhr`, x + 2, y + (klein ? 20 : 28)); c.restore();
+    c.fillText(`ab ${WT[wochentag(beginn)]} ${uhr(f.von)}`, x + 2, y + (klein ? 20 : 27)); c.restore();
   }
 
-  zeichneWelle(c, m, 1.5, 0.55);
-
-  // Nachbartage auf der Welle, Lineal unten
-  const erster = Math.floor((m.von - TAG) / TAG) * TAG;
-  const nebenmond = klein ? 34 : 58;
-  c.textAlign = 'center';
+  zeichneWelle(c, m, 1.5, 0.5);
+  const erster = Math.floor((m.von - TAG) / TAG) * TAG, nebenmond = klein ? 30 : 50;
   for (let s = erster; s < bis + TAG; s += TAG) {
-    const mittag = s + TAG / 2 - versatz(s + TAG / 2);
-    const x = (mittag - m.von) / msProPx;
-    const abstand = Math.abs(x - breite / 2);
-    const sicht = Math.min(1, Math.max(0, (abstand - radius - nebenmond * 0.2) / (nebenmond * 0.9)));
-    const y = yVon(m, mittag);
+    const mittag = s + TAG / 2 - versatz(s + TAG / 2), x = (mittag - m.von) / msProPx;
+    const sicht = Math.min(1, Math.max(0, (Math.abs(x - breite / 2) - radius - nebenmond * 0.2) / (nebenmond * 0.9)));
     if (sicht > 0 && phasenbild.complete && phasenbild.naturalWidth) {
-      const i = bildnummer(phaseGrob(mittag));
+      const i = bildnummer(phaseGrob(mittag)), y = yVon(m, mittag);
       c.globalAlpha = sicht; c.drawImage(phasenbild, (i % 10) * 128, Math.floor(i / 10) * 128, 128, 128, x - nebenmond / 2, y - nebenmond / 2, nebenmond, nebenmond); c.globalAlpha = 1;
     }
-    const d = zuDatum(mittag);
-    const nah = Math.max(0, 1 - abstand / (proTag * 0.6));
-    c.fillStyle = MOND; c.globalAlpha = 0.72 + nah * 0.28;
-    c.font = `${450 + Math.round(nah * 250)} ${klein ? 14 : 16}px "Schibsted Grotesk Variable", sans-serif`;
-    c.fillText(`${WT[wochentag(d)]} ${d.t}.`, x, hoch - (klein ? 18 : 24));
-    c.globalAlpha = 0.4; const xs = x - proTag / 2; c.fillRect(Math.round(xs), hoch - (klein ? 34 : 44), 1, klein ? 34 : 44); c.globalAlpha = 1;
   }
-  return m;
+  return { masse: m, felder };
+}
+
+/** Tageslineal am unteren Rand, liegt vor der Landschaft. */
+export function zeichneLineal(c: CanvasRenderingContext2D, breite: number, hoch: number, t: number, proTag: number) {
+  const msProPx = TAG / proTag, von = t - (breite / 2) * msProPx, bis = von + breite * msProPx, klein = breite < 720;
+  c.fillStyle = MOND; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  for (let s = Math.floor((von - TAG) / TAG) * TAG; s < bis + TAG; s += TAG) {
+    const mittag = s + TAG / 2 - versatz(s + TAG / 2), x = (mittag - von) / msProPx, d = zuDatum(mittag);
+    const nah = Math.max(0, 1 - Math.abs(x - breite / 2) / (proTag * 0.6));
+    c.globalAlpha = 0.75 + nah * 0.25; c.font = `${450 + Math.round(nah * 250)} ${klein ? 14 : 16}px "Schibsted Grotesk Variable", sans-serif`;
+    c.fillText(`${WT[wochentag(d)]} ${d.t}.`, x, hoch - 14);
+    c.globalAlpha = 0.45; c.fillRect(Math.round(x - proTag / 2), hoch - 30, 1, 30);
+  }
+  c.globalAlpha = 1;
 }
 
 /** Phase aus den bekannten Mondwechseln interpoliert, genau genug für kleine Bilder. */
@@ -152,7 +154,7 @@ export function zeichneReihe(c: CanvasRenderingContext2D, breite: number, hoch: 
   zeichneWelle(c, m, 1, 0.5);
   if (filter && mix > 0) {
     tage.forEach((t) => t?.lagen.forEach(({ abschnitt, lage }) => {
-      const stufe = bewerte(filter, lage);
+      const stufe = filter.zeit && (t.datum.m < filter.zeit[0] || t.datum.m > filter.zeit[1]) ? 0 : bewerte(filter, lage);
       const x0 = Math.floor(xVon(m, abschnitt.von)), x1 = Math.floor(xVon(m, abschnitt.bis));
       c.fillStyle = `rgba(${NACHT}, ${SCHLEIER[stufe] * mix})`; c.fillRect(x0, 0, x1 - x0, hoch);
       if (stufe === -1) {
@@ -166,17 +168,17 @@ export function zeichneReihe(c: CanvasRenderingContext2D, breite: number, hoch: 
   if (namen) {
     c.fillStyle = MOND; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     const klein = zelle < 90;
-    const ende = m.von + breite * msProPx;
+    const ende = m.von + breite * msProPx, letzte = (tage.findLastIndex(Boolean) + 1) * zelle;
     const w = kalender().wechsel;
     const marken = [{ ms: tage[erster]!.start, zeichen: [...w].reverse().find((x) => x.ms <= tage[erster]!.start)?.zeichen ?? 0, uhr: false }, ...w.filter((x) => x.ms > tage[erster]!.start && x.ms < ende).map((x) => ({ ...x, uhr: true }))];
     marken.forEach((x, i) => {
       const px = i === 0 ? Math.max(0, erster * zelle) : xVon(m, x.ms);
       if (x.uhr && px < erster * zelle) return;
-      if ((marken[i + 1] ? xVon(m, marken[i + 1]!.ms) : breite) - px < (klein ? 46 : 96)) return;
+      c.font = `500 ${klein ? 13 : 19}px "Texturina Variable", serif`;
+      if (Math.min(letzte, marken[i + 1] ? xVon(m, marken[i + 1]!.ms) : letzte) - px < c.measureText(ZEICHEN[x.zeichen]!.name).width + (klein ? 6 : 16)) return;
       const tagDazu = tage[Math.floor(px / zelle + 0.001)];
       if (!tagDazu && x.uhr) return;
       if (!tage[Math.min(tage.length - 1, Math.floor((px + 30) / zelle))]) return;
-      c.font = `500 ${klein ? 13 : 19}px "Texturina Variable", serif`;
       c.fillText(ZEICHEN[x.zeichen]!.name, px + (klein ? 4 : 10), hoch - (klein ? 7 : 11));
     });
   }

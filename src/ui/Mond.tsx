@@ -89,7 +89,7 @@ export function Mond({ ref, onBereit }: { ref: Ref<MondGriff>; onBereit?: () => 
       male.current = zeichne; zeichne(letzte.current); el.dataset.bereit = 'ja'; onBereit?.();
     }).catch(() => undefined);
     const ro = new ResizeObserver(() => male.current?.(letzte.current)); ro.observe(el);
-    return () => { da = false; ro.disconnect(); male.current = undefined; };
+    return () => { da = false; ro.disconnect(); male.current = undefined; gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   }, []);
 
   return (

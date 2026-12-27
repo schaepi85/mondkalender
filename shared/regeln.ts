@@ -55,6 +55,8 @@ export interface Taetigkeit {
   /** Was an ungünstigen Tagen dasteht, wenn „X lassen“ nicht passt */
   statt?: string;
   hinweis?: string;
+  /** Übliche Gartenzeit in Mitteleuropa, erster und letzter Monat. Außerhalb gibt es keinen Rat. */
+  zeit?: [number, number];
   quellen: QuellenId[];
 }
 
@@ -114,30 +116,30 @@ export const TAETIGKEITEN: Taetigkeit[] = [
   // Garten
   { id: 'giessen', name: 'Gießen', bereich: 'garten', regel: 'An Wassertagen, an Lufttagen lieber nicht.',
     best: [{ el: ['wasser'] }], lassen: [{ el: ['luft'] }], quellen: ['papier', 'landwirt', 'gartenjournal', 'freya'] },
-  { id: 'duengen', name: 'Düngen', bereich: 'garten', regel: 'Bei abnehmendem Mond oder Vollmond, nicht an Lufttagen und nie im Löwen.',
+  { id: 'duengen', name: 'Düngen', bereich: 'garten', zeit: [3, 9], regel: 'Bei abnehmendem Mond oder Vollmond, nicht an Lufttagen und nie im Löwen.',
     best: [{ mond: 'ab', el: ['erde'] }, { tag: 'voll', nicht: ['loewe', 'zwillinge', 'waage', 'wassermann'] }], gut: [{ mond: 'ab', el: ['wasser'] }, { mond: 'ab', z: ['widder', 'schuetze'] }],
     lassen: [{ z: ['loewe'] }, { el: ['luft'] }, { mond: 'zu' }], quellen: ['landwirt', 'papier', 'freya'] },
-  { id: 'wurzelgemuese', name: 'Wurzelgemüse säen und setzen', bereich: 'garten', regel: 'Erdtage bei abnehmendem Mond.',
+  { id: 'wurzelgemuese', name: 'Wurzelgemüse säen und setzen', bereich: 'garten', zeit: [3, 8], regel: 'Erdtage bei abnehmendem Mond.',
     best: [{ mond: 'ab', el: ['erde'] }], gut: [{ el: ['erde'] }], quellen: ['landwirt', 'papier'] },
-  { id: 'blattgemuese', name: 'Salat und Blattgemüse säen', bereich: 'garten', regel: 'Wassertage. Kopfsalat bei abnehmendem Mond, damit er nicht schießt.',
+  { id: 'blattgemuese', name: 'Salat und Blattgemüse säen', bereich: 'garten', zeit: [2, 9], regel: 'Wassertage. Kopfsalat bei abnehmendem Mond, damit er nicht schießt.',
     best: [{ el: ['wasser'] }], lassen: [{ z: ['jungfrau'] }], quellen: ['landwirt', 'papier'] },
-  { id: 'blumen', name: 'Blumen und Heilkräuter säen', bereich: 'garten', regel: 'Lufttage, am besten bei zunehmendem Mond.',
+  { id: 'blumen', name: 'Blumen und Heilkräuter säen', bereich: 'garten', zeit: [3, 9], regel: 'Lufttage, am besten bei zunehmendem Mond.',
     best: [{ mond: 'zu', el: ['luft'] }], gut: [{ el: ['luft'] }], quellen: ['landwirt', 'papier'] },
-  { id: 'fruchtgemuese', name: 'Tomaten, Bohnen, Beeren setzen', bereich: 'garten', regel: 'Feuertage, am besten bei zunehmendem Mond.',
+  { id: 'fruchtgemuese', name: 'Tomaten, Bohnen, Beeren setzen', bereich: 'garten', zeit: [4, 10], regel: 'Feuertage, am besten bei zunehmendem Mond.',
     best: [{ mond: 'zu', el: ['feuer'] }], gut: [{ el: ['feuer'] }], quellen: ['landwirt', 'freya'] },
-  { id: 'umtopfen', name: 'Umtopfen und umsetzen', bereich: 'garten', regel: 'Bei absteigendem Mond wurzelt es sich leichter an, am besten in der Jungfrau.',
+  { id: 'umtopfen', name: 'Umtopfen und umsetzen', bereich: 'garten', zeit: [2, 10], regel: 'Bei absteigendem Mond wurzelt es sich leichter an, am besten in der Jungfrau.',
     best: [{ z: ['jungfrau'] }], gut: [{ bahn: 'ab' }], quellen: ['landwirt', 'papier', 'tips'] },
-  { id: 'jaeten', name: 'Unkraut jäten', bereich: 'garten', regel: 'Abnehmender Mond, am besten im Steinbock.',
+  { id: 'jaeten', name: 'Unkraut jäten', bereich: 'garten', zeit: [3, 11], regel: 'Abnehmender Mond, am besten im Steinbock.',
     best: [{ mond: 'ab', z: ['steinbock'] }], gut: [{ mond: 'ab' }], quellen: ['landwirt', 'papier', 'servus'] },
-  { id: 'ernten', name: 'Ernten zum Lagern', bereich: 'garten', regel: 'Aufsteigender Mond, bevorzugt im Widder. Fische- und Krebstage meiden.',
+  { id: 'ernten', name: 'Ernten zum Lagern', bereich: 'garten', zeit: [6, 11], regel: 'Aufsteigender Mond, bevorzugt im Widder. Fische- und Krebstage meiden.',
     best: [{ z: ['widder'] }], gut: [{ bahn: 'auf', nicht: ['fische'] }], lassen: [{ z: ['fische', 'krebs', 'jungfrau'] }], quellen: ['landwirt', 'papier'] },
   { id: 'schneiden', name: 'Obstbäume und Sträucher schneiden', bereich: 'garten', regel: 'Abnehmender Mond, am besten an Feuertagen. Nicht an Wassertagen und nicht bei Vollmond.',
     best: [{ mond: 'ab', el: ['feuer'] }], gut: [{ mond: 'ab' }], lassen: [{ tag: 'voll' }, { el: ['wasser'] }], hinweis: 'schnittverbot', quellen: ['landwirt', 'freya', 'tips'] },
-  { id: 'schaedlinge', name: 'Schädlinge abwehren', bereich: 'garten', regel: 'Abnehmender Mond. Wassertage gegen oberirdische, Erdtage gegen unterirdische Schädlinge.',
+  { id: 'schaedlinge', name: 'Schädlinge abwehren', bereich: 'garten', zeit: [3, 10], regel: 'Abnehmender Mond. Wassertage gegen oberirdische, Erdtage gegen unterirdische Schädlinge.',
     best: [{ mond: 'ab', el: ['wasser', 'erde'] }], gut: [{ mond: 'ab' }], quellen: ['landwirt', 'papier'] },
-  { id: 'rasen', name: 'Rasen mähen', bereich: 'garten', regel: 'Wassertage: Das Gras wächst dicht nach.',
+  { id: 'rasen', name: 'Rasen mähen', bereich: 'garten', zeit: [3, 11], regel: 'Wassertage: Das Gras wächst dicht nach.',
     gut: [{ el: ['wasser'] }], quellen: ['papier'] },
-  { id: 'kraeuter', name: 'Kräuter sammeln', bereich: 'garten', regel: 'Bei zunehmendem Mond, am besten im Skorpion. Trocknen bei abnehmendem Mond an Lufttagen.',
+  { id: 'kraeuter', name: 'Kräuter sammeln', bereich: 'garten', zeit: [4, 10], regel: 'Bei zunehmendem Mond, am besten im Skorpion. Trocknen bei abnehmendem Mond an Lufttagen.',
     best: [{ mond: 'zu', z: ['skorpion'] }], gut: [{ mond: 'zu' }], quellen: ['landwirt'] },
 ];
 

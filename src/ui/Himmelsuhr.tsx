@@ -1,0 +1,43 @@
+import { Pause, Play } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ruhig } from '../lib/leinwand.ts';
+import type { HimmelsModell } from '../lib/himmelsmodell.ts';
+
+/** Drehbares Modell: Erde, Mondbahn, Tierkreis und Sonnenrichtung für den gewählten Tag. three.js wird erst beim Heranscrollen geladen. */
+export function Himmelsuhr({ ms, onTag, tag }: { ms: number; tag: number; onTag: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const modell = useRef<HimmelsModell>(undefined);
+  const zeit = useRef(ms); zeit.current = ms;
+  const [laeuft, setLaeuft] = useState(false);
+  const jetzt = useRef(tag); jetzt.current = tag;
+
+  useEffect(() => {
+    const el = ref.current!; let da = true;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e!.isIntersecting) { modell.current?.laufe(false); return; }
+      if (modell.current) { modell.current.laufe(true); return; }
+      import('../lib/himmelsmodell.ts').then(({ HimmelsModell }) => {
+        if (!da || modell.current) return;
+        try { modell.current = new HimmelsModell(el, ruhig()); modell.current.setze(zeit.current, true); modell.current.laufe(true); el.dataset.bereit = 'ja'; } catch { el.dataset.ohne = 'ja'; }
+      }).catch(() => { el.dataset.ohne = 'ja'; });
+    }, { rootMargin: '300px' });
+    io.observe(el);
+    return () => { da = false; io.disconnect(); modell.current?.schluss(); modell.current = undefined; };
+  }, []);
+  useEffect(() => { modell.current?.setze(ms, false); }, [ms]);
+
+  // Einen Mondumlauf abspielen: 27 Tage
+  useEffect(() => {
+    if (!laeuft) return;
+    let n = 0;
+    const id = setInterval(() => { if (n++ >= 27 || jetzt.current >= 364) { setLaeuft(false); return; } onTag(jetzt.current + 1); }, 420);
+    return () => clearInterval(id);
+  }, [laeuft]);
+
+  return (
+    <section className="himmelsuhr" aria-label="Himmelsuhr">
+      <div className="uhrflaeche" ref={ref} role="img" aria-label="Drehbares Modell von Erde, Mond und Tierkreis" />
+      <button className="knopf" onClick={() => setLaeuft(!laeuft)}>{laeuft ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}{laeuft ? 'Anhalten' : 'Einen Umlauf abspielen'}</button>
+    </section>
+  );
+}

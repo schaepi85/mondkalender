@@ -3,10 +3,10 @@ import { ELEMENTE, ZEICHEN, type Element } from '../../shared/zeichen.ts';
 import { Phasenbild } from '../ui/Mond.tsx';
 
 const PHASEN = [
-  { p: 0, n: 'Neumond', t: 'Ein Tag zum Innehalten und Neubeginnen. Gewohnheiten ablegen fällt nach der Überlieferung jetzt am leichtesten.' },
-  { p: 60, n: 'Zunehmend', t: 'Zeit zum Aufbauen: pflegen, nähren, einrichten, säen, was über der Erde wächst.' },
-  { p: 180, n: 'Vollmond', t: 'Der Wendepunkt. Düngen ja, schneiden und größere Vorhaben lieber an einem anderen Tag.' },
-  { p: 294, n: 'Abnehmend', t: 'Zeit zum Loslassen: putzen, ausmisten, jäten, reinigen, alles, was unter der Erde wächst.' },
+  { p: 0, n: 'Neumond', t: 'Innehalten und neu beginnen.' },
+  { p: 60, n: 'Zunehmend', t: 'Aufbauen: pflegen, nähren, säen, was über der Erde wächst.' },
+  { p: 180, n: 'Vollmond', t: 'Wendepunkt. Düngen ja, schneiden lieber nicht.' },
+  { p: 294, n: 'Abnehmend', t: 'Loslassen: putzen, ausmisten, jäten, säen, was unter der Erde wächst.' },
 ];
 
 export function WissenSicht() {
@@ -14,7 +14,7 @@ export function WissenSicht() {
     <main className="wissen">
       <div className="seite">
         <h1>So liest du den Kalender</h1>
-        <p className="lead">Drei Dinge bestimmen jeden Tag: wie viel Licht der Mond hat, in welchem Zeichen er steht und ob seine Bahn am Himmel gerade steigt oder sinkt.</p>
+        <p className="lead">Licht, Zeichen und Bahn des Mondes bestimmen jeden Tag.</p>
         <div className="phasen">{PHASEN.map((x) => <section key={x.n}><Phasenbild phase={x.p} /><h2>{x.n}</h2><p>{x.t}</p></section>)}</div>
       </div>
       <div className="elemente-tafel">
@@ -23,8 +23,8 @@ export function WissenSicht() {
           return (
             <section key={e} className={e}>
               <h2>{i.name}</h2>
-              <p>{i.tag} und {i.qualitaet}. {i.satz} {i.lueften}.</p>
-              <dl>{ZEICHEN.filter((z) => z.element === e).map((z) => <div key={z.id}><dt>{z.name}</dt><dd>{z.koerper}</dd></div>)}</dl>
+              <p>{i.tag} und {i.qualitaet}</p>
+              <dl>{ZEICHEN.map((z, n) => ({ z, n })).filter(({ z }) => z.element === e).map(({ z, n }) => <div key={z.id}><i className="tierkreisfigur" aria-hidden="true" style={{ backgroundPosition: `${((n % 4) / 3) * 100}% ${Math.floor(n / 4) * 50}%` }} /><dt>{z.name}</dt><dd>{z.koerper}</dd></div>)}</dl>
             </section>
           );
         })}
@@ -47,7 +47,7 @@ export function WissenSicht() {
         <section>
           <h2>Quellen der Regeln</h2>
           <ul className="quellen">{Object.values(QUELLEN).map((q) => <li key={q.titel}>{'url' in q ? <a href={q.url} target="_blank" rel="noreferrer">{q.titel}</a> : q.titel}</li>)}</ul>
-          <p className="klein">Mondkarten: NASA, Scientific Visualization Studio, CGI Moon Kit. Sternbilder: d3-celestial, Olaf Frohn. Kräuter- und Steinbilder: mit KI erzeugt.</p>
+          <p className="klein">Mond- und Erdkarten: NASA. Gemälde: mit KI erzeugt, Tiefenkarten mit Depth Anything V2 berechnet.</p>
         </section>
       </div>
     </main>

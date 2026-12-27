@@ -61,4 +61,11 @@ describe('Datenpflege', () => {
     expect(f.get('2027-11-28')).toBe('1. Advent');
     expect(f.get('2027-12-19')).toBe('4. Advent');
   });
+
+  it('Gartenrat bleibt in der Gartenzeit', () => {
+    for (const x of kalender().tage) for (const id of ['rasen', 'fruchtgemuese', 'schaedlinge']) {
+      const t = taetigkeit(id)!;
+      if (x.datum.m < t.zeit![0] || x.datum.m > t.zeit![1]) expect(tagesstufe(x, t), `${x.iso} ${id}`).toBe(0);
+    }
+  });
 });

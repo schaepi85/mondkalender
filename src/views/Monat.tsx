@@ -6,6 +6,7 @@ import { MONATE, WOCHENTAGE, WT, kurz, wochentag } from '../../shared/zeit.ts';
 import { kalender } from '../../shared/kalender.ts';
 import type { Geh, Weg } from '../lib/weg.ts';
 import { Filterzeile } from '../ui/Filterzeile.tsx';
+import { Panorama } from '../ui/Panorama.tsx';
 import { Reihe } from '../ui/Reihe.tsx';
 import { Wahl } from '../ui/Wahl.tsx';
 import { ereignisse } from './Tag.tsx';
@@ -21,19 +22,21 @@ export function MonatSicht({ monat, filter, geh, ersetze, ort }: { monat: number
   const termine = monatsTage(monat).map((t) => ({ t, e: ereignisse(t, ort) })).filter((x) => x.e.length);
   const zu = (m: number) => ersetze({ sicht: 'monat', monat: m, t: filter });
   return (
-    <main className="seite">
-      <div className="monatskopf">
-        <button className="rund" aria-label="Voriger Monat" disabled={monat === 1} onClick={() => zu(monat - 1)}><ChevronLeft /></button>
-        <button className="rund" aria-label="Nächster Monat" disabled={monat === 12} onClick={() => zu(monat + 1)}><ChevronRight /></button>
+    <main className="monatsicht">
+      <Panorama monat={monat}>
+        <button className="pfeil" aria-label="Voriger Monat" disabled={monat === 1} onClick={() => zu(monat - 1)}><ChevronLeft /></button>
+        <button className="pfeil" aria-label="Nächster Monat" disabled={monat === 12} onClick={() => zu(monat + 1)}><ChevronRight /></button>
         <h1 aria-live="polite">{MONATE[monat - 1]}</h1>
-        <Wahl neben wert={filter} onWahl={(t) => ersetze({ sicht: 'monat', monat, t })} />
-      </div>
+      </Panorama>
+      <div className="seite">
+      <Wahl neben wert={filter} onWahl={(t) => ersetze({ sicht: 'monat', monat, t })} />
       {filter && <Filterzeile id={filter} geh={geh} />}
       <div className="wochentage" aria-hidden="true">{WOCHENTAGE.map((w, i) => <span key={w}><b>{w}</b><i>{WT[i]}</i></span>)}</div>
       <div className="wochen">{wochen.map((w, i) => <Reihe key={`${monat}-${i}`} tage={w} filter={filter} geh={geh} gross />)}</div>
       <ul className="termine">
         {termine.map(({ t, e }) => <li key={t.iso}><button className="verweis" onClick={() => geh({ sicht: 'tag', tag: kalender().index.get(t.iso)! })}>{kurz(t.datum)}</button><span>{e.join('. ')}</span></li>)}
       </ul>
+      </div>
     </main>
   );
 }
