@@ -120,9 +120,7 @@ nav button:active, .knopf:active, .rund:active, .pfeil:active { transform: scale
 .himmelsuhr { position: relative; background: radial-gradient(60% 60% at 50% 46%, color-mix(in oklab, var(--tief) 75%, #0c0e18), #0c0e18); }
 .uhrflaeche { height: clamp(440px, 86svh, 860px); cursor: grab; } .uhrflaeche:active { cursor: grabbing; }
 .uhrflaeche canvas { display: block; opacity: 0; transition: opacity 700ms ease; } .uhrflaeche[data-bereit] canvas { opacity: 1; }
-.uhrflaeche[data-ohne] { height: 0; } .uhrflaeche[data-ohne] + .knopf { display: none; }
-.himmelsuhr .knopf { position: absolute; left: 50%; bottom: 28px; margin: 0; transform: translateX(-50%); white-space: nowrap; }
-.himmelsuhr .knopf:active { transform: translateX(-50%) scale(0.97); }
+.uhrflaeche[data-ohne] { height: 0; }
 
 /* Körper und Pflanze */
 .paar { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); background: var(--grund); transition: background-color 420ms ease; }

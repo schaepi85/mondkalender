@@ -111,7 +111,7 @@ export function TagSicht({ tag, geh, ersetze, ort, setOrt }: { tag: number; geh:
       </Zeitband>
       <Tagesleiste tag={schau} fahre={fahre} />
       <Lichtbuehne raete={aussen} licht={licht} tag={i} geh={geh} />
-      <Himmelsuhr ms={mitte} tag={i} onTag={(n) => { setSchau(n); ersetze(n); }} />
+      <Himmelsuhr ms={mitte} />
       <div className="paar">
         <Koerper raete={koerper} zeichen={z} tag={i} geh={geh} />
         <Pflanze tag={i} fahre={(n) => { setSchau(n); ersetze(n); }} />
