@@ -21,7 +21,8 @@ export function Koerper({ raete, zeichen, tag, geh }: { raete: Rat[]; zeichen: Z
   const zone = ZONE[zeichen.id];
   const maske = zone.map(([x, y, r]) => `radial-gradient(circle at ${x * 100}% ${y * 100}%, #000 0, #000 ${r * 190}px, transparent ${r * 700}px)`).join(', ');
   return (
-    <section className="koerper" aria-label="Körper">
+    <section className="koerper">
+      <h2 className="titel">Körper</h2>
       <div className="figurfeld">
         {seiten.map((s, i) => (
           <ul key={i} className={i ? 'rechts' : 'links'}>
@@ -51,12 +52,13 @@ export function Pflanze({ zeichen }: { zeichen: Zeichen }) {
   const el = ELEMENTE[zeichen.element];
   const maske = PFLANZENTEIL[zeichen.element].map(([x, y, a, b]) => `radial-gradient(${a}% ${b}% at ${x}% ${y}%, #000 62%, transparent 100%)`).join(', ');
   return (
-    <section className="pflanze" aria-label={el.tag}>
+    <section className="pflanze">
+      <h2 className="titel">Pflanze</h2>
       <div className="pflanzenbild" role="img" aria-label={`Erdbeerpflanze, hervorgehoben: ${el.pflanze}`}>
         <div className="matt" style={{ backgroundImage: bild('pflanze') }} />
         <div className="hell" key={zeichen.element} style={{ backgroundImage: bild('pflanze'), maskImage: maske, WebkitMaskImage: maske }} />
       </div>
-      <h2>{el.tag}</h2>
+      <h3>{el.tag}</h3>
     </section>
   );
 }

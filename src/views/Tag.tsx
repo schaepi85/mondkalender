@@ -118,13 +118,16 @@ export function TagSicht({ tag, geh, ersetze, ort, setOrt }: { tag: number; geh:
       </div>
       <section className="fund">
         <ReliefBild bild={`art/${fund.bild}`} tiefe="bild/tiefe-funde" tzelle={tz} seiten={seiten} name={fund.name} className={fund.art} />
-        <div className="fundtext"><h2>{fund.name}</h2><p>{fund.text}</p></div>
+        <div className="fundtext"><h2 className="titel">{fund.art} des Tages</h2><h3>{fund.name}</h3><p>{fund.text}</p></div>
       </section>
       <section className="abend">
+        <div className="abendkopf">
+          <h2 className="titel">Auf- und Untergang</h2>
+        <label className="ort">in <select value={ort.name} onChange={(e) => setOrt(ORTE.find((o) => o.name === e.target.value)!)}>{ORTE.map((o) => <option key={o.name}>{o.name}</option>)}</select></label>
+        </div>
         <Himmelsbogen tag={t} ort={ort} />
-        <label className="ort">Mondbahn über <select value={ort.name} onChange={(e) => setOrt(ORTE.find((o) => o.name === e.target.value)!)}>{ORTE.map((o) => <option key={o.name}>{o.name}</option>)}</select></label>
         <div className="abendzeile">
-          <blockquote>{BAUERNREGELN[t.datum.m - 1]![Math.floor((t.datum.t - 1) / 4) % 3]}</blockquote>
+          <div><h2 className="titel">Bauernregel</h2><blockquote>{BAUERNREGELN[t.datum.m - 1]![Math.floor((t.datum.t - 1) / 4) % 3]}</blockquote></div>
           <Notiz tag={t} />
         </div>
       </section>

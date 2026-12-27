@@ -35,7 +35,8 @@ export function Himmelsuhr({ ms, onTag, tag }: { ms: number; tag: number; onTag:
   }, [laeuft]);
 
   return (
-    <section className="himmelsuhr" aria-label="Himmelsuhr">
+    <section className="himmelsuhr">
+      <h2 className="titel">Der Mond im Tierkreis</h2>
       <div className="uhrflaeche" ref={ref} role="img" aria-label="Drehbares Modell von Erde, Mond und Tierkreis" />
       <button className="knopf" onClick={() => setLaeuft(!laeuft)}>{laeuft ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}{laeuft ? 'Anhalten' : 'Einen Umlauf abspielen'}</button>
     </section>

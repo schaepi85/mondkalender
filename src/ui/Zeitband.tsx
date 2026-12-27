@@ -53,25 +53,28 @@ export function Zeitband({ tag, onTag, onRuhe, ref, children }: { tag: number; o
       const el = szene.current!, b = el.clientWidth, h = el.clientHeight, s = stand.current;
       const [bx, by] = ruhig() ? [0, 0] : blickwinkel(zeit);
       const licht = 0.35 + s.licht * 0.65;
-      fig?.zeichne(s.felder.map(({ zeichen: z, x0, x1 }): Quad => {
+      // Figuren beginnen unter Zeichenname und Uhrzeit, siehe zeichneHimmel
+      const unterNamen = b < 720 ? 116 : 140 + Math.min(62, b * 0.043) * 0.42;
+      const figDa = fig?.zeichne(s.felder.map(({ zeichen: z, x0, x1 }): Quad => {
         const g = Math.min((x1 - x0) * 0.86, h * (b < 720 ? 0.4 : 0.5)), halb = g * 0.42;
         let cx = (x0 + x1) / 2;
         const weg = s.radius + halb * 0.72, dx = cx - s.mx;
         if (Math.abs(dx) < weg) { const seite = dx >= 0 ? 1 : -1, platz = seite > 0 ? x1 - halb - cx : cx - halb - x0; cx += seite * Math.max(0, Math.min(weg - Math.abs(dx), platz + halb * 0.3)); }
         const zelle: [number, number, number, number] = [(z % 4) / 4, Math.floor(z / 4) / 3, 1 / 4, 1 / 3];
-        return { bild: 'bild/tierkreis', tiefe: 'bild/tiefe-tierkreis', x: cx - g / 2, y: h * (b < 720 ? 0.41 : 0.45) - g / 2, w: g, h: g, zelle, schub: [bx * 0.05, by * 0.04], dreh: [bx * 0.3, by * 0.12],
+        return { bild: 'bild/tierkreis', tiefe: 'bild/tiefe-tierkreis', x: cx - g / 2, y: Math.max(h * (b < 720 ? 0.41 : 0.45) - g / 2, unterNamen), w: g, h: g, zelle, schub: [bx * 0.05, by * 0.04], dreh: [bx * 0.3, by * 0.12],
           licht: [s.mx, s.my, 190], grund: 0.2, kraft: 0.95 * licht + 0.15, form: 7, deckung: 0.78, dunst: 0.55, nebel: rgb(GRUND[ZEICHEN[z]!.element]) };
       }));
       const d = new Date(t.current + TAG / 24), m = d.getUTCMonth(), tg = d.getUTCDate() - 1 + d.getUTCHours() / 24, len = tageImMonat(k.jahr, m + 1);
       const mitte = s.felder.find((f) => f.x0 <= s.mx && f.x1 > s.mx), ziel = rgb(GRUND[ZEICHEN[mitte?.zeichen ?? 0]!.element]);
       farbe = farbe ? (farbe.map((v, i) => v + (ziel[i]! - v) * 0.08) as [number, number, number]) : ziel;
       const w = Math.max(b * 1.14, (h * 0.5) / SEITEN), hh = w * SEITEN;
-      const ebene = (monat: number, f: number, deckung: number): Quad => ({ bild: `bild/monat-${monat + 1}`, tiefe: `bild/tiefe-monat-${monat + 1}`, x: -(w - b) * Math.max(0, Math.min(1, f)), y: h - hh + 2, w, h: hh,
+      const ebene = (monat: number, f: number, deckung: number): Quad => ({ bild: `bild/monat-${monat + 1}`, tiefe: `bild/tiefe-monat-${monat + 1}`, x: -(w - b) * Math.max(0, Math.min(1, f)), y: Math.max(h - hh + 2, h * 0.34), w, h: hh,
         schub: [bx * 0.014 + (f - 0.5) * 0.075, by * 0.018], mitte: 0.1, licht: [s.mx, s.my + 30, 240], grund: 0.42 + s.licht * 0.2, kraft: 0.5 + s.licht * 0.75, form: 5, dunst: 0.62, nebel: farbe!.map((v) => v * 1.15) as [number, number, number], unten: 1, deckung });
       const q = [ebene(m, tg / len, 1)];
       const rest = len - tg;
       if (rest < 0.6 && m < 11) q.unshift({ ...ebene(m + 1, 0, 1) }), (q[1]!.deckung = rest / 0.6);
-      lan?.zeichne(q);
+      if (figDa) figuren.current!.dataset.bereit = 'ja';
+      if (lan?.zeichne(q)) land.current!.dataset.bereit = 'ja';
       if (rest < 6 && m < 11) lan?.vorladen(`bild/monat-${m + 2}`, `bild/tiefe-monat-${m + 2}`);
     };
     malRef = mal;
@@ -160,9 +163,9 @@ export function Zeitband({ tag, onTag, onRuhe, ref, children }: { tag: number; o
   return (
     <section className="szene" aria-label="Mond, Himmel und Landschaft" ref={szene}>
       <canvas ref={leinwand} className="ebene" aria-hidden="true" />
-      <canvas ref={figuren} className="ebene" aria-hidden="true" />
+      <canvas ref={figuren} className="ebene bild" aria-hidden="true" />
       <div className="mondhuelle" ref={huelle}><Mond ref={mond} /></div>
-      <canvas ref={land} className="ebene" aria-hidden="true" />
+      <canvas ref={land} className="ebene bild" aria-hidden="true" />
       <Wetter monat={info.datum.m} />
       <div
         className="griff" role="slider" tabIndex={0} aria-label="Tag wählen" aria-valuemin={1} aria-valuemax={365} aria-valuenow={tag + 1}

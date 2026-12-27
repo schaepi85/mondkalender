@@ -33,6 +33,7 @@ export function MonatSicht({ monat, filter, geh, ersetze, ort }: { monat: number
       {filter && <Filterzeile id={filter} geh={geh} />}
       <div className="wochentage" aria-hidden="true">{WOCHENTAGE.map((w, i) => <span key={w}><b>{w}</b><i>{WT[i]}</i></span>)}</div>
       <div className="wochen">{wochen.map((w, i) => <Reihe key={`${monat}-${i}`} tage={w} filter={filter} geh={geh} gross />)}</div>
+      <h2 className="titel">Termine im {MONATE[monat - 1]}</h2>
       <ul className="termine">
         {termine.map(({ t, e }) => <li key={t.iso}><button className="verweis" onClick={() => geh({ sicht: 'tag', tag: kalender().index.get(t.iso)! })}>{kurz(t.datum)}</button><span>{e.join('. ')}</span></li>)}
       </ul>

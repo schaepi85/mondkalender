@@ -101,8 +101,9 @@ export function Lichtbuehne({ raete, licht, tag, geh }: { raete: Rat[]; licht: n
   useEffect(() => { if (ruhig()) requestAnimationFrame((t) => einmalig.current?.(t)); }, [plaetze]);
 
   return (
-    <section className="lichtbuehne" style={{ '--licht': licht } as React.CSSProperties} aria-label="Haus und Garten">
+    <section className="lichtbuehne" style={{ '--licht': licht } as React.CSSProperties}>
       <div className="kegel" aria-hidden="true" />
+      <h2 className="titel">Haus und Garten</h2>
       <div className="feld" ref={ref} style={{ height: hoehe }}>
         <div className="schatten" style={{ transform: `translateY(${schatten}px)` }} aria-hidden="true"><span>Lieber nicht</span></div>
         <canvas ref={flaeche} className="raum" aria-hidden="true" />
