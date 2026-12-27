@@ -27,7 +27,7 @@ export class HimmelsModell {
     this.r = new WebGLRenderer({ antialias: true, alpha: true });
     this.r.toneMapping = ACESFilmicToneMapping; this.r.toneMappingExposure = 1.05; el.appendChild(this.r.domElement);
     const s = this.szene, warte: Promise<unknown>[] = [], tex = (n: string, farbe = true) => {
-      const t = new Texture(), b = new Image(); if (farbe) t.colorSpace = SRGBColorSpace; t.anisotropy = 8; b.src = pfad(n);
+      const t = new Texture(), b = new Image(); if (farbe) t.colorSpace = SRGBColorSpace; t.anisotropy = 8; b.crossOrigin = 'anonymous'; b.src = pfad(n);
       // erst fertig entpacken, dann hochladen: sonst stockt das Scrollen
       warte.push(b.decode().then(() => { if (this.tot) return; t.image = b; t.needsUpdate = true; this.r.initTexture(t); })); return t;
     };
