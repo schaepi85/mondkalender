@@ -20,6 +20,10 @@ npm test
 
 Notizen liegen in `data/notizen.json` (nicht im Repo). Der Server hat keine Anmeldung und hört deshalb nur auf dem eigenen Rechner. Mit `HOST=0.0.0.0` ist er im Heimnetz erreichbar, dann kann dort jeder die Notizen lesen und ändern. `PORT` und `NOTIZEN_DATEI` sind ebenfalls einstellbar.
 
+## GitHub Pages
+
+Jeder Push auf `main` testet, baut und aktualisiert https://schaepi85.github.io/mondkalender/ (`.github/workflows/pages.yml`). Dort läuft kein Server: Notizen bleiben im jeweiligen Browser, die Schnittstelle unten entfällt. Die Kalender zum Abonnieren liegen fertig unter `kalender/<tätigkeit>.ics`.
+
 ## Schnittstelle
 
 | Adresse | Inhalt |

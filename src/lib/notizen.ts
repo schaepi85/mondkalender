@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 /**
- * Notizen liegen auf dem eigenen Server (server/index.ts). Ist er nicht erreichbar, etwa in der
- * veröffentlichten Vorschau, bleiben sie im Browser.
+ * Notizen liegen auf dem eigenen Server (server/index.ts). Ist er nicht erreichbar, etwa auf
+ * GitHub Pages, bleiben sie im Browser.
  */
 type Notizen = Record<string, string>;
 const SCHLUESSEL = 'mondkalender-2027-notizen';
-const VORSCHAU = import.meta.env.MODE === 'vorschau';
+/** Vorschau und GitHub Pages haben keinen Server */
+const OHNE_SERVER = ['vorschau', 'pages'].includes(import.meta.env.MODE);
 const lokal = {
   lies(): Notizen { try { return JSON.parse(localStorage.getItem(SCHLUESSEL) ?? '{}') as Notizen; } catch { return {}; } },
   schreib(n: Notizen) { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(n)); return true; } catch { return false; } },
@@ -20,7 +21,7 @@ export function useNotizspeicher() {
   const warten = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
   useEffect(() => {
-    if (VORSCHAU) return;
+    if (OHNE_SERVER) return;
     fetch('/api/notizen').then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : Promise.reject(new Error('kein Server'))))
       .then((n: Notizen) => { server.current = true; setAlle(n); }).catch(() => undefined);
   }, []);

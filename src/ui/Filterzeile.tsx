@@ -1,4 +1,4 @@
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus, CalendarSync } from 'lucide-react';
 import { useMemo } from 'react';
 import { heuteIndex, kalender, rat, tagesstufe } from '../../shared/kalender.ts';
 import { HINWEISE, taetigkeit } from '../../shared/regeln.ts';
@@ -8,6 +8,8 @@ import type { Geh } from '../lib/weg.ts';
 import { Gegenstand } from '../ui/Gegenstand.tsx';
 
 const VORSCHAU = import.meta.env.MODE === 'vorschau';
+/** Kalenderprogramme können nur eine öffentliche Adresse abonnieren */
+const ABO = !VORSCHAU && typeof location !== 'undefined' && location.protocol === 'https:';
 
 export function Filterzeile({ id, geh }: { id: string; geh: Geh }) {
   const t = taetigkeit(id)!;
@@ -43,6 +45,7 @@ export function Filterzeile({ id, geh }: { id: string; geh: Geh }) {
           {naechste.map(({ i, x, r }) => <button key={i} className="verweis" onClick={() => geh({ sicht: 'tag', tag: i })}>{kurz(x.datum)}{r.von ? ` ab ${uhr(r.von)}` : r.bis ? ` bis ${uhr(r.bis)}` : ''}</button>)}
         </p>
         {!VORSCHAU && <button className="knopf" onClick={lade}><CalendarPlus aria-hidden="true" />Als Kalenderdatei laden</button>}
+        {ABO && <a className="knopf zweiter" href={new URL(`kalender/${t.id}.ics`, location.href).href.replace(/^https:/, 'webcal:')}><CalendarSync aria-hidden="true" />Im Kalender abonnieren</a>}
       </div>
     </div>
   );
