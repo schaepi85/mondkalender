@@ -65,6 +65,17 @@ Jeder Push auf `main` testet, baut und aktualisiert https://schaepi85.github.io/
 
 Ein anderes Jahr: `JAHR` in `shared/himmel.ts` ändern. Die festen Hinweise zu Finsternis und Zeitumstellung in `src/views/Tag.tsx` und die Prüfwerte in `tests/` gelten nur für 2027.
 
+## Papierkalender
+
+Aus denselben Daten entstehen zwei druckfertige PDFs in A4 quer: `blaetter.pdf` mit einem Blatt je Mondzeichen (161 Seiten) und `monate.pdf` mit einem ganzseitigen Bild und einem Tagesblatt je Monat, dazu Übersichten (32 Seiten).
+
+```bash
+scripts/papier/baue.sh            # beide nach papier/
+scripts/papier/baue.sh monate     # nur den Monatskalender
+```
+
+Gebraucht werden Chrome oder Chromium und Python mit `pikepdf`, `opencv-python` und `numpy`. Der Ordner `papier/` wird nicht eingecheckt.
+
 ## Herkunft und Rechte
 
 Fremde Inhalte stehen in [DRITTANBIETER.md](DRITTANBIETER.md), Quellen der Regeln in [docs/REGELN.md](docs/REGELN.md). Die Drucke sind mit KI erzeugt.
