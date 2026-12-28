@@ -32,10 +32,10 @@ function reihen(ids: string[], breite: number, g: number, luft: number, oben: nu
 }
 
 /**
- * Haus und Garten als Gegenstände im Mondlicht: je günstiger, desto näher am Licht und desto größer.
+ * Haus und Garten als Medaillons: je günstiger, desto größer und weiter oben. Was man lieber lässt, liegt unten im Dunkeln.
  * Alle bleiben im Dokument und wandern beim Tageswechsel an ihren neuen Platz.
  */
-export function Lichtbuehne({ raete, licht, tag, geh }: { raete: Rat[]; licht: number; tag: number; geh: Geh }) {
+export function Lichtbuehne({ raete, tag, geh }: { raete: Rat[]; tag: number; geh: Geh }) {
   const ref = useRef<HTMLDivElement>(null);
   const flaeche = useRef<HTMLCanvasElement>(null);
   const liste = useRef<HTMLUListElement>(null);
@@ -55,17 +55,16 @@ export function Lichtbuehne({ raete, licht, tag, geh }: { raete: Rat[]; licht: n
       const r = heute.get(id); return 8 + zeilen * px * 1.22 + (r && zeit(r) ? 22 : 0) + (klein ? 18 : 16);
     };
     const g2 = klein ? Math.min(158, (breite - 16) / 2) : best.length > 7 ? 172 : best.length > 4 ? 204 : 244;
-    let y = reihen(best, breite, g2, klein ? 12 : 26, klein ? 16 : 40, klein ? 14 : 36, schrift(g2, klein ? 18 : 21), { hell: 0.62, kraft: 0.85, sicht: 1 }, m);
-    y = reihen(mit(1), breite, klein ? 88 : 122, klein ? 14 : 34, y + (klein ? 16 : 26), klein ? 0 : 14, schrift(klein ? 88 : 122, klein ? 14 : 16), { hell: 0.46, kraft: 0.55, sicht: 1 }, m);
-    const schatten = y + (klein ? 26 : 34);
-    const unten = reihen(mit(-1), breite, klein ? 84 : 112, klein ? 18 : 40, schatten + 64, 0, schrift(klein ? 84 : 112, klein ? 14 : 16), { hell: 0.13, kraft: 0.3, sicht: 1 }, m);
+    let y = reihen(best, breite, g2, klein ? 12 : 26, klein ? 16 : 40, klein ? 14 : 36, schrift(g2, klein ? 18 : 21), { hell: 0.96, kraft: 0.06, sicht: 1 }, m);
+    y = reihen(mit(1), breite, klein ? 88 : 122, klein ? 14 : 34, y + (klein ? 16 : 26), klein ? 0 : 14, schrift(klein ? 88 : 122, klein ? 14 : 16), { hell: 0.94, kraft: 0.06, sicht: 1 }, m);
+    const schatten = Math.round(y + (klein ? 26 : 34));
+    const unten = reihen(mit(-1), breite, klein ? 84 : 112, klein ? 18 : 40, schatten + 84, 0, schrift(klein ? 84 : 112, klein ? 14 : 16), { hell: 0.72, kraft: 0.04, sicht: 1 }, m);
     mit(0).forEach((id, i, a) => m.set(id, { x: (breite * (i + 0.5)) / a.length, y: unten + 40, g: 50, hell: 0, kraft: 0, sicht: 0 }));
     return { plaetze: m, schatten, hoehe: mit(-1).length ? unten + 20 : schatten };
   }, [heute, breite, ids]);
 
   const ziel = useRef(plaetze); ziel.current = plaetze;
   const drueber = useRef<string>(undefined);
-  const zeichenlicht = useRef(licht); zeichenlicht.current = licht;
   const jetzt = useRef(new Map<string, Platz>());
   const einmalig = useRef<(t: number) => void>(undefined);
 
@@ -88,14 +87,14 @@ export function Lichtbuehne({ raete, licht, tag, geh }: { raete: Rat[]; licht: n
         if (!p) jetzt.current.set(id, (p = { ...z }));
         // jeder Gegenstand folgt ein wenig später als sein Nachbar
         const f = still ? 1 : 1 - Math.exp(-dt * (5 + (i % 5) * 0.9)), dr = drueber.current === id ? 1.1 : 1;
-        p.x += (z.x - p.x) * f; p.y += (z.y - p.y) * f; p.g += (z.g * dr - p.g) * f; p.hell += (z.hell + (dr > 1 ? 0.25 : 0) - p.hell) * k; p.kraft += (z.kraft - p.kraft) * k; p.sicht += (z.sicht - p.sicht) * k;
+        p.x += (z.x - p.x) * f; p.y += (z.y - p.y) * f; p.g += (z.g * dr - p.g) * f; p.hell += (z.hell + (dr > 1 ? 0.06 : 0) - p.hell) * k; p.kraft += (z.kraft - p.kraft) * k; p.sicht += (z.sicht - p.sicht) * k;
         const s = still ? 0 : Math.sin(t / 1700 + i * 1.3), y = p.y + s * p.g * 0.012;
         const ort = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`, gr = `${p.g.toFixed(1)}px`;
         if (stand[i] !== ort + gr) { const b = knoepfe[i]!; stand[i] = ort + gr; b.style.transform = ort; b.style.setProperty('--g', gr); }
         const n = gegenstand(id);
         return { r: p.hell, q: { bild: 'bild/objekte', tiefe: 'bild/tiefe-objekte', x: p.x - p.g / 2 + rand, y: y - p.g / 2, w: p.g, h: p.g, zelle: [(n % 6) / 6, Math.floor(n / 6) / 6, 1 / 6, 1 / 6] as [number, number, number, number],
           schub: [bx * 0.075 + s * 0.012, by * 0.05] as [number, number], dreh: [bx * 0.34 + s * 0.1, by * 0.16] as [number, number], licht: [el.clientWidth / 2, -60, p.g * 1.4 + 120] as [number, number, number],
-          grund: p.hell, kraft: p.kraft * (0.75 + zeichenlicht.current * 0.45), form: 6, deckung: p.sicht, ton: (p.hell < 0.3 ? [0.72, 0.82, 1.1] : [1, 1, 1]) as [number, number, number] } };
+          grund: p.hell, kraft: p.kraft, form: 3, deckung: p.sicht, ton: (p.hell < 0.8 ? [0.86, 0.9, 1.12] : [1, 1, 1]) as [number, number, number] } };
       });
       if (relief.zeichne(quads.filter(({ q }) => q.deckung > 0.02 && (still || (oben + q.y < innerHeight + 80 && oben + q.y + q.h > -80))).sort((a, b) => a.r - b.r).map((q) => q.q))) ref.current!.dataset.raum = 'ja';
     };
@@ -106,11 +105,10 @@ export function Lichtbuehne({ raete, licht, tag, geh }: { raete: Rat[]; licht: n
   useEffect(() => { if (ruhig()) requestAnimationFrame((t) => einmalig.current?.(t)); }, [plaetze]);
 
   return (
-    <section className="lichtbuehne" style={{ '--licht': licht } as React.CSSProperties}>
-      <div className="kegel" aria-hidden="true" />
+    <section className="lichtbuehne">
       <h2 className="titel">Haus und Garten</h2>
       <div className="feld" ref={ref} style={{ height: hoehe }}>
-        <div className="schatten" style={{ transform: `translateY(${schatten}px)` }} aria-hidden="true"><span>Lieber nicht</span></div>
+        <div className="schatten" data-leer={hoehe === schatten || undefined} style={{ transform: `translateY(${schatten}px)`, '--tief': `${hoehe - schatten}px` } as React.CSSProperties} aria-hidden="true"><span>Lieber nicht</span></div>
         <canvas ref={flaeche} className="raum" aria-hidden="true" />
         <ul ref={liste}>
           {ids.map((id) => {

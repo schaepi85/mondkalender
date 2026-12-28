@@ -5,15 +5,14 @@ import { kalender } from '../../shared/kalender.ts';
 import { ZEICHEN } from '../../shared/zeichen.ts';
 import { mondstand } from '../../shared/himmel.ts';
 import { phasenbild, yVon, zeichneHimmel, zeichneLineal, type Feld } from '../lib/band.ts';
-import { GRUND } from '../lib/farben.ts';
 import { ruhig, useLeinwand } from '../lib/leinwand.ts';
-import { Relief, blickwinkel, rgb, schleife, type Quad } from '../lib/relief.ts';
+import { Relief, blickwinkel, schleife, type Quad } from '../lib/relief.ts';
 import { oeffne } from '../lib/vorrat.ts';
 import { Mond, type MondGriff } from './Mond.tsx';
 
 const mittag = (i: number) => { const t = kalender().tage[i]!; return (t.start + t.ende) / 2; };
-const masse = (b: number, h: number) => ({ proTag: b < 720 ? Math.max(118, b * 0.36) : Math.min(300, b * 0.19), radius: Math.min(h * 0.235, b < 720 ? b * 0.25 : 190) });
-const SEITEN = 949 / 3033;
+const masse = (b: number, h: number) => ({ proTag: b < 720 ? Math.max(118, b * 0.36) : Math.min(300, b * 0.19), radius: Math.min(h * (b < 720 ? 0.195 : 0.208), b < 720 ? b * 0.25 : 196) });
+const SEITEN = 864 / 2400;
 let schonGezeigt = false;
 
 export interface BandGriff { fahre(i: number): void }
@@ -24,7 +23,7 @@ export function Zeitband({ tag, onTag, onRuhe, ref, children }: { tag: number; o
   const t = useRef(mittag(tag));
   const mond = useRef<MondGriff>(null);
   const huelle = useRef<HTMLDivElement>(null);
-  const szene = useRef<HTMLElement>(null);
+  const szene = useRef<HTMLDivElement>(null);
   const figuren = useRef<HTMLCanvasElement>(null);
   const land = useRef<HTMLCanvasElement>(null);
   const lauf = useRef<AnimationPlaybackControls>(undefined);
@@ -48,28 +47,27 @@ export function Zeitband({ tag, onTag, onRuhe, ref, children }: { tag: number; o
     let malRef: ((zeit: number) => void) | undefined;
     const anstoss = () => malRef?.(performance.now());
     const fig = Relief.neu(figuren.current!, anstoss), lan = Relief.neu(land.current!, anstoss);
-    let farbe: [number, number, number] | undefined;
     const mal = (zeit: number) => {
       const el = szene.current!, b = el.clientWidth, h = el.clientHeight, s = stand.current;
       const [bx, by] = ruhig() ? [0, 0] : blickwinkel(zeit);
-      const licht = 0.35 + s.licht * 0.65;
+      mond.current?.blick(bx, by);
       // Figuren beginnen unter Zeichenname und Uhrzeit, siehe zeichneHimmel
-      const unterNamen = b < 720 ? 116 : 140 + Math.min(62, b * 0.043) * 0.42;
+      const unterNamen = b < 720 ? 116 : 142 + Math.min(76, b * 0.052) * 0.42;
       const figDa = fig?.zeichne(s.felder.map(({ zeichen: z, x0, x1 }): Quad => {
-        const g = Math.min((x1 - x0) * 0.86, h * (b < 720 ? 0.4 : 0.5)), halb = g * 0.42;
+        const g = Math.min((x1 - x0) * 0.86, h * (b < 720 ? 0.44 : 0.5)), halb = g * 0.42;
         let cx = (x0 + x1) / 2;
         const weg = s.radius + halb * 0.72, dx = cx - s.mx;
         if (Math.abs(dx) < weg) { const seite = dx >= 0 ? 1 : -1, platz = seite > 0 ? x1 - halb - cx : cx - halb - x0; cx += seite * Math.max(0, Math.min(weg - Math.abs(dx), platz + halb * 0.3)); }
         const zelle: [number, number, number, number] = [(z % 4) / 4, Math.floor(z / 4) / 3, 1 / 4, 1 / 3];
-        return { bild: 'bild/tierkreis', tiefe: 'bild/tiefe-tierkreis', x: cx - g / 2, y: Math.max(h * (b < 720 ? 0.41 : 0.45) - g / 2, unterNamen), w: g, h: g, zelle, schub: [bx * 0.05, by * 0.04], dreh: [bx * 0.3, by * 0.12],
-          licht: [s.mx, s.my, 190], grund: 0.2, kraft: 0.95 * licht + 0.15, form: 7, deckung: 0.78, dunst: 0.55, nebel: rgb(GRUND[ZEICHEN[z]!.element]) };
+        return { bild: 'bild/tierkreis', tiefe: 'bild/tiefe-tierkreis', x: cx - g / 2, y: Math.max(h * (b < 720 ? 0.46 : 0.42) - g / 2, unterNamen), w: g, h: g, zelle, schub: [bx * 0.05, by * 0.04], dreh: [bx * 0.3, by * 0.12],
+          licht: [s.mx, s.my, 190], grund: 0.94, kraft: 0.1, form: 3 };
       }));
       const d = new Date(t.current + TAG / 24), m = d.getUTCMonth(), tg = d.getUTCDate() - 1 + d.getUTCHours() / 24, len = tageImMonat(k.jahr, m + 1);
-      const mitte = s.felder.find((f) => f.x0 <= s.mx && f.x1 > s.mx), ziel = rgb(GRUND[ZEICHEN[mitte?.zeichen ?? 0]!.element]);
-      farbe = farbe ? (farbe.map((v, i) => v + (ziel[i]! - v) * 0.08) as [number, number, number]) : ziel;
-      const w = Math.max(b * 1.14, (h * 0.5) / SEITEN), hh = w * SEITEN;
-      const ebene = (monat: number, f: number, deckung: number): Quad => ({ bild: `bild/monat-${monat + 1}`, tiefe: `bild/tiefe-monat-${monat + 1}`, x: -(w - b) * Math.max(0, Math.min(1, f)), y: Math.max(h - hh + 2, h * 0.34), w, h: hh,
-        schub: [bx * 0.014 + (f - 0.5) * 0.075, by * 0.018], mitte: 0.1, licht: [s.mx, s.my + 30, 240], grund: 0.42 + s.licht * 0.2, kraft: 0.5 + s.licht * 0.75, form: 5, dunst: 0.62, nebel: farbe!.map((v) => v * 1.15) as [number, number, number], unten: 1, deckung });
+      // Bei Neumond kühlt die Landschaft leicht ab, bei Vollmond zeigt sie ihre vollen Farben
+      const ton: [number, number, number] = [0.8 + s.licht * 0.2, 0.84 + s.licht * 0.16, 0.96 + s.licht * 0.04];
+      const w = Math.max(b * 1.08, (h * (b < 720 ? 0.5 : 0.56)) / SEITEN), hh = w * SEITEN;
+      const ebene = (monat: number, f: number, deckung: number): Quad => ({ bild: `bild/monat-${monat + 1}`, tiefe: `bild/tiefe-monat-${monat + 1}`, x: -(w - b) * Math.max(0, Math.min(1, f)), y: Math.max(h - hh + 2, h * (b < 720 ? 0.48 : 0.36)), w, h: hh,
+        schub: [bx * 0.012 + (f - 0.5) * 0.02, by * 0.012], mitte: 0.1, licht: [s.mx, s.my + 30, 240], grund: 0.94, kraft: 0.08, form: 3, ton, deckung });
       const q = [ebene(m, tg / len, 1)];
       const rest = len - tg;
       if (rest < 0.6 && m < 11) q.unshift({ ...ebene(m + 1, 0, 1) }), (q[1]!.deckung = rest / 0.6);
@@ -161,7 +159,8 @@ export function Zeitband({ tag, onTag, onRuhe, ref, children }: { tag: number; o
   const info = k.tage[tag]!;
 
   return (
-    <section className="szene" aria-label="Mond, Himmel und Landschaft" ref={szene}>
+    <section className="szene" aria-label="Mond, Himmel und Landschaft">
+      <div className="buehne" ref={szene}>
       <canvas ref={leinwand} className="ebene" aria-hidden="true" />
       <canvas ref={figuren} className="ebene bild" aria-hidden="true" />
       <div className="mondhuelle" ref={huelle}><Mond ref={mond} /></div>
@@ -171,8 +170,10 @@ export function Zeitband({ tag, onTag, onRuhe, ref, children }: { tag: number; o
         aria-valuetext={`${kurz(info.datum)}, Mond ${ZEICHEN[info.zeichen]!.im}, ${info.zunehmend ? 'zunehmend' : 'abnehmend'}`}
         onPointerDown={ab} onPointerMove={hin} onPointerUp={auf} onPointerCancel={auf} onKeyDown={taste}
       />
-      <div className="szenentext">{children}<p className="ziehhinweis" data-weg={gezogen || undefined}>Ziehen, um durch das Jahr zu gehen</p></div>
+      <p className="ziehhinweis" data-weg={gezogen || undefined}>Ziehen, um durch das Jahr zu gehen</p>
+      </div>
       <canvas ref={lineal} className="lineal" aria-hidden="true" />
+      <div className="szenentext">{children}</div>
     </section>
   );
 }

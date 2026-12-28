@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { besondersAm } from '../../shared/besondere.ts';
-import { JAHR, ORTE, beleuchtung, jahreszeiten, sonnenfinsternis, type Ort } from '../../shared/himmel.ts';
+import { JAHR, ORTE, jahreszeiten, sonnenfinsternis, type Ort } from '../../shared/himmel.ts';
 import { kalender, tagesrat, type Tag as Kalendertag } from '../../shared/kalender.ts';
 import { BAUERNREGELN, FUNDE } from '../../shared/texte.ts';
 import { ZEICHEN } from '../../shared/zeichen.ts';
@@ -90,7 +90,6 @@ export function TagSicht({ tag, geh, ersetze, ort, setOrt }: { tag: number; geh:
   const brauch = besondersAm(kopf.datum), lang = (id: string) => ['hundstage', 'frauendreissiger', 'schafskaelte'].includes(id);
   const gezeigt = besondersAm(t.datum).filter((b) => !lang(b.id) || ersterTag(b) === i);
   const zeige = (b: (typeof brauch)[number]) => { if (lang(b.id) && ersterTag(b) !== schau) { setSchau(ersterTag(b)); ersetze(ersterTag(b)); } setTimeout(() => document.getElementById('besonders')?.scrollIntoView({ behavior: ruhig() ? 'auto' : 'smooth' }), 80); };
-  const licht = useMemo(() => beleuchtung(mitte), [mitte]);
 
   useEffect(() => { document.documentElement.dataset.element = kz.element; }, [kz]);
 
@@ -123,7 +122,7 @@ export function TagSicht({ tag, geh, ersetze, ort, setOrt }: { tag: number; geh:
       </Zeitband>
       <Tagesleiste tag={schau} fahre={fahre} />
       {gezeigt.map((b) => <BesondererTag key={b.id} b={b} tag={t} />)}
-      <Lichtbuehne raete={aussen} licht={licht} tag={i} geh={geh} />
+      <Lichtbuehne raete={aussen} tag={i} geh={geh} />
       <Himmelsuhr ms={mitte} />
       <div className="paar">
         <Koerper raete={koerper} zeichen={z} tag={i} geh={geh} />

@@ -1,32 +1,32 @@
 # Mondkalender 2027
 
-Ein digitaler Mondkalender zum Anfassen: Mondphasen, Zeichenwechsel und überlieferte günstige Tage für Haus, Körper und Garten.
+Ein digitaler Mondkalender zum Anfassen, gestaltet wie ein Almanach aus farbigen Linolschnitten: Mondphasen, Zeichenwechsel und überlieferte günstige Tage für Haus, Körper und Garten.
 
 **Ansehen: https://schaepi85.github.io/mondkalender/** (ohne Anmeldung, auch auf Handy und Tablet)
 
 ![Tagesansicht mit Mond, Tierkreisfiguren und Landschaft](docs/bild/tag.webp)
 
-| Gegenstände im Mondlicht | Himmelsuhr in 3D | Monat |
+| Was heute passt | Himmelsuhr in 3D | Monat |
 |---|---|---|
-| ![Was heute passt](docs/bild/gegenstaende.webp) | ![Erde, Mondbahn und Tierkreis](docs/bild/himmelsuhr.webp) | ![Oktober](docs/bild/monat.webp) |
+| ![Medaillons für Haus und Garten](docs/bild/gegenstaende.webp) | ![Erde, Mondbahn und Tierkreis](docs/bild/himmelsuhr.webp) | ![Oktober](docs/bild/monat.webp) |
 
 ## Was drin ist
 
-- **Tag**: Himmel und Landschaft ziehen oder mit Pfeiltasten bewegen. Darunter die Gegenstände des Tages im Mondlicht, die drehbare Himmelsuhr, Körperzone, Wurzel-, Blatt-, Blüten- oder Fruchttag, Kraut oder Stein, Auf- und Untergang, Bauernregel und Notiz.
+- **Tag**: Himmel und Landschaft ziehen oder mit Pfeiltasten bewegen. Darunter Medaillons für alles, was heute passt, die drehbare Himmelsuhr, Körperzone, Wurzel-, Blatt-, Blüten- oder Fruchttag, Kraut oder Stein, Auf- und Untergang, Bauernregel und Notiz.
 - **Monat**: Kopfbild mit wanderndem Mond, Wochenraster mit Feiertagen und Mondterminen.
 - **Jahr**: 365 Monde auf einen Blick. „Gute Tage für …“ hebt passende Tage für 36 Tätigkeiten hervor, zum Herunterladen oder Abonnieren im eigenen Kalender.
-- **Besondere Tage**: Rauhnächte, Eisheilige, Walpurgisnacht und neun weitere mit eigenem Gemälde, was dazugehört, was man lässt und was dahinter steckt.
+- **Besondere Tage**: Rauhnächte, Eisheilige, Walpurgisnacht und neun weitere mit eigenem Druck, was dazugehört, was man lässt und was dahinter steckt.
 - **Wissen**: Erklärung, Belege und Quellen.
 
 Die Himmelsdaten sind berechnet und gegen veröffentlichte Werte geprüft. Die Ratschläge sind Überlieferung und wissenschaftlich nicht belegt, für die Gesundheit sind sie kein Maßstab.
 
 ### Als App auf dem Startbildschirm
 
-Auf iPhone und iPad in Safari „Teilen“, dann „Zum Home-Bildschirm“. So geöffnet lädt der Kalender alle Bilder einmal (rund 12 MB) und läuft danach auch ohne Netz.
+Auf iPhone und iPad in Safari „Teilen“, dann „Zum Home-Bildschirm“. So geöffnet lädt der Kalender alle Bilder einmal (rund 20 MB) und läuft danach auch ohne Netz.
 
 ## Technik
 
-React, TypeScript und Vite, dazu ein kleiner Node-Server mit Fastify. Mond und Gemälde zeichnen eigene WebGL-Shader, die Himmelsuhr three.js, gerechnet wird mit astronomy-engine.
+React, TypeScript und Vite, dazu ein kleiner Node-Server mit Fastify. Mond und Drucke zeichnen eigene WebGL-Shader, die Himmelsuhr three.js, gerechnet wird mit astronomy-engine.
 
 ## Starten
 
@@ -57,9 +57,9 @@ Jeder Push auf `main` testet, baut und aktualisiert https://schaepi85.github.io/
 ## Aufbau
 
 - `shared/`: Astronomie, Regelwerk, Kalendermodell, Texte. Läuft in Browser und Server.
-- `src/`: React-Oberfläche. `src/lib/band.ts` zeichnet das Band, `relief.ts` die Gemälde mit Tiefe, `himmelsmodell.ts` die Himmelsuhr.
+- `src/`: React-Oberfläche. `src/lib/band.ts` zeichnet das Band, `muster.ts` die Muster der Elemente, `relief.ts` die Drucke mit Tiefe und Goldschimmer, `himmelsmodell.ts` die Himmelsuhr.
 - `server/`: Fastify.
-- `scripts/`: `bilder.py`, `buehne.py`, `tiefe.py`, `mobil.py` und `besondere.py` erzeugen Mondkarten, Bildbögen, Tiefenkarten und kleinere Fassungen für Mobilgeräte. `kalender.ts` und `sw.ts` laufen bei jedem Bau und schreiben Kalenderdateien und Gerätespeicher.
+- `scripts/`: `druck.py`, `besondere.py`, `tiefe.py` und `mobil.py` erzeugen aus den Rohdrucken Mond, Bildbögen, Tiefenkarten und kleinere Fassungen für Mobilgeräte. `kalender.ts` und `sw.ts` laufen bei jedem Bau und schreiben Kalenderdateien und Gerätespeicher.
 - `tests/`: Himmelsdaten und Regelwerk gegen veröffentlichte Werte.
 - `docs/REGELN.md`: Regeln, Quellen, Widersprüche. `docs/DESIGN.md`: Gestaltung.
 
@@ -67,4 +67,4 @@ Ein anderes Jahr: `JAHR` in `shared/himmel.ts` ändern. Die festen Hinweise zu F
 
 ## Herkunft und Rechte
 
-Fremde Inhalte stehen in [DRITTANBIETER.md](DRITTANBIETER.md), Quellen der Regeln in [docs/REGELN.md](docs/REGELN.md). Die Gemälde sind mit KI erzeugt.
+Fremde Inhalte stehen in [DRITTANBIETER.md](DRITTANBIETER.md), Quellen der Regeln in [docs/REGELN.md](docs/REGELN.md). Die Drucke sind mit KI erzeugt.

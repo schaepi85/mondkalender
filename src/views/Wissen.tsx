@@ -54,7 +54,7 @@ export function WissenSicht() {
         <section>
           <h2>Quellen der Regeln</h2>
           <ul className="quellen">{Object.values(QUELLEN).map((q) => <li key={q.titel}>{'url' in q ? <a href={q.url} target="_blank" rel="noreferrer">{q.titel}</a> : q.titel}</li>)}</ul>
-          <p className="klein">Mond- und Erdkarten: NASA. Gemälde: mit KI erzeugt, Tiefenkarten mit Depth Anything V2 berechnet.</p>
+          <p className="klein">Erdkarten: NASA. Drucke: eigene Motive, mit KI erzeugt. Tiefenkarten mit Depth Anything V2 berechnet.</p>
         </section>
       </div>
     </main>

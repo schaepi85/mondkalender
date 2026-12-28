@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
-    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
-    "@fontsource-variable/texturina": "^6.0.1",
+    "@fontsource-variable/alegreya": "^6.0.1",
+    "@fontsource-variable/grenze-gotisch": "^6.0.1",
     "astronomy-engine": "^2.1.19",
     "fastify": "^5.12.10",
     "lucide-react": "^1.96.0",

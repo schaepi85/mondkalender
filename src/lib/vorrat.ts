@@ -1,6 +1,6 @@
 /** Handys und Tablets bekommen kleinere Bilder (public/…/m, erzeugt von scripts/mobil.py). Dieselbe Bedingung steht in stil.css. */
 export const MOBIL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
-const KLEIN = /^(bild|moon|tage)\/(objekte|tierkreis|pflanze|monat-\d+|farbe|hoehe|(?!tiefe-|klein-)(?<=tage\/)[a-z]+)$/;
+const KLEIN = /^(bild|moon|tage)\/(objekte|tierkreis|pflanze|monat-\d+|gesicht|(?!tiefe-|klein-)(?<=tage\/)[a-z]+)$/;
 export const pfad = (n: string) => `${import.meta.env.BASE_URL}${MOBIL ? n.replace(KLEIN, '$1/m/$2') : n}.webp`;
 
 /**

@@ -35,7 +35,7 @@ self.addEventListener('fetch', (e) => {
 });
 self.addEventListener('message', (e) => e.waitUntil((async () => {
   const { dateien, alles, mobil } = e.data;
-  const doppelt = (n) => mobil ? DATEIEN[n.replace(/^(bild|moon)\\//, '$1/m/')] : n.includes('/m/');
+  const doppelt = (n) => mobil ? DATEIEN[n.replace(/^(bild|moon|tage)\\//, '$1/m/')] : n.includes('/m/');
   const liste = new Set([...dateien.filter((n) => DATEIEN[n]), ...(alles ? Object.keys(DATEIEN).filter((n) => !doppelt(n)) : [])]);
   for (const n of liste) await hol(n).catch(() => undefined);
 })()));

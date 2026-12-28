@@ -27,7 +27,7 @@ export function JahrSicht({ filter, geh, ersetze }: { filter?: string; geh: Geh;
       <div className="monate" ref={ref} data-n={n}>
         {reihen.map((tage, i) => (
           <section key={i}>
-            <h2 style={{ backgroundImage: `url(${import.meta.env.BASE_URL}bild/klein-monat-${i + 1}.webp)` }}><button onClick={() => geh({ sicht: 'monat', monat: i + 1, t: filter })}>{MONATE[i]}</button></h2>
+            <h2 style={{ backgroundImage: `url(${import.meta.env.BASE_URL}bild/klein-monat-${i + 1}.webp)` }}><button onClick={() => geh({ sicht: 'monat', monat: i + 1, t: filter })}><span>{MONATE[i]}</span></button></h2>
             <div>{teile(tage, n).map((r, j) => <Reihe key={`${n}-${j}`} tage={r} filter={filter} geh={geh} />)}</div>
           </section>
         ))}

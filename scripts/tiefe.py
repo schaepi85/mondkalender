@@ -16,7 +16,7 @@ def schreib(n, d, w=None):
     if w: d = cv2.resize(d.astype(np.float32), (w, round(w * d.shape[0] / d.shape[1])), interpolation=cv2.INTER_AREA)
     cv2.imwrite(f'{B}/tiefe-{n}.webp', (np.clip(d, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 88])
 lies = lambda p: cv2.imread(p, cv2.IMREAD_UNCHANGED)
-for i in range(1, 13): schreib(f'monat-{i}', cv2.bilateralFilter(tiefe(lies(f'{B}/monat-{i}.webp')).astype(np.float32), 9, .08, 5), 1200)
+for i in range(1, 13): schreib(f'monat-{i}', cv2.GaussianBlur(tiefe(lies(f'{B}/monat-{i}.webp')).astype(np.float32), (0, 0), 22), 600)  # weich, sonst verzieht die Verschiebung feine Linien
 for n, sp in (('objekte', 6), ('tierkreis', 4)):
     b = lies(f'{B}/{n}.webp'); g = b.shape[1] // sp; d = np.zeros(b.shape[:2], np.float32)
     for r in range(b.shape[0] // g):

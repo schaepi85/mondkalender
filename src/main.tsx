@@ -1,5 +1,5 @@
-import '@fontsource-variable/texturina/opsz.css';
-import '@fontsource-variable/schibsted-grotesk/index.css';
+import '@fontsource-variable/grenze-gotisch/index.css';
+import '@fontsource-variable/alegreya/index.css';
 import './stil.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

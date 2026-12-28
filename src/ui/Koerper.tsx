@@ -21,7 +21,7 @@ export function Koerper({ raete, zeichen, tag, geh }: { raete: Rat[]; zeichen: Z
     return [s.slice(0, m).sort(y), s.slice(m).sort(y)];
   }, [alle]);
   const zone = ZONE[zeichen.id];
-  const maske = zone.map(([x, y, r]) => `radial-gradient(circle at ${x * 100}% ${y * 100}%, #000 0, #000 ${r * 190}px, transparent ${r * 700}px)`).join(', ');
+  const maske = zone.map(([x, y, r]) => `radial-gradient(circle at ${x * 100}% ${y * 100}%, #000 0, #000 ${r * 70}cqh, transparent ${r * 105}cqh)`).join(', ');
   return (
     <section className="koerper">
       <h2 className="titel">Körper</h2>

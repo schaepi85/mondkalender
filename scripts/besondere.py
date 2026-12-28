@@ -11,4 +11,4 @@ def tiefe(b):
 def schreib(n, b, w, q): cv2.imwrite(f'{Z}/{n}.webp', cv2.resize(b, (w, round(w / 1.5)), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, q])
 for i, n in enumerate(NAMEN, 1):
     b = cv2.imread(f'{sys.argv[1]}/{i}.png'); h, w = b.shape[:2]; r = round(w * .02); b = b[round(r / 1.5):h - round(r / 1.5), r:w - r]  # Papierrand weg
-    schreib(n, b, 2000, 80); schreib('m/' + n, b, 1300, 76); schreib('klein-' + n, b, 600, 78); d = cv2.bilateralFilter(tiefe(b).astype(np.float32), 9, .08, 5); schreib('tiefe-' + n, (d * 255).astype(np.uint8), 1000, 86)
+    schreib(n, b, 2000, 80); schreib('m/' + n, b, 1300, 76); schreib('klein-' + n, b, 600, 78); d = cv2.GaussianBlur(tiefe(b).astype(np.float32), (0, 0), 7); schreib('tiefe-' + n, (d * 255).astype(np.uint8), 500, 86)

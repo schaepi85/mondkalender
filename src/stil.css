@@ -1,315 +1,328 @@
 /* Gestaltung: docs/DESIGN.md */
 :root {
-  --mond: #f2ecdd;
-  --leise: color-mix(in oklab, var(--mond) 78%, var(--grund));
-  --linie: color-mix(in oklab, var(--mond) 26%, var(--grund));
-  --feuer: #6e1f2a; --erde: #4b3416; --luft: #2f4488; --wasser: #0f4f49; --nacht: #1c2238;
-  --grund: var(--nacht); --tief: #141930;
-  --titel: 'Texturina Variable', 'Iowan Old Style', Georgia, serif;
-  --text: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --papier: #f3e8d3; --tusche: #1f1b2c; --knochen: #f4ead7; --gold: #e0aa45; --ziegel: #b5402c; --blau: #243070; --rosa: #f0c4b4; --salbei: #cbd8b0; --mais: #f4cd7a;
+  --feuer: #b5402c; --erde: #8a641b; --luft: #6b5c9d; --wasser: #1f6a66;
+  --grund: var(--blau);
+  --leise: color-mix(in oklab, currentColor 82%, transparent);
+  --linie: color-mix(in oklab, currentColor 38%, transparent);
+  --titel: 'Grenze Gotisch Variable', 'Iowan Old Style', Georgia, serif;
+  --text: 'Alegreya Variable', 'Iowan Old Style', Georgia, serif;
   --aus: cubic-bezier(0.23, 1, 0.32, 1);
   --rand: clamp(20px, 3.4vw, 56px);
-  color-scheme: dark;
+  --kette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M0 7L7 1.6L14 7L7 12.4Z' fill='none' stroke='%23b07c22' stroke-width='1.3'/%3E%3C/svg%3E");
+  --schnitt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='14' preserveAspectRatio='none'%3E%3Cpath d='M0 14V7L13 5L26 8L41 3L57 6L74 5L88 9L103 4L121 6L139 2L152 6L170 5L186 9L201 5L219 7L233 3L251 5L266 8L283 4L299 6L314 3L331 8L346 5L360 7V14Z'/%3E%3C/svg%3E");
+  --sterne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='240'%3E%3Cg fill='%23e0aa45'%3E%3Cpath d='M60 34l2 13 13 3-13 3-2 13-2-13-13-3 13-3zM330 110l1.6 10 10 2.400-10 2.400-1.600 10-1.600-10-10-2.400 10-2.400zM200 180l1.200 8 8 2-8 2-1.200 8-1.200-8-8-2 8-2z'/%3E%3C/g%3E%3Cg fill='%23f4ead7'%3E%3Ccircle cx='140' cy='90' r='1.700'/%3E%3Ccircle cx='250' cy='40' r='2'/%3E%3Ccircle cx='30' cy='150' r='1.500'/%3E%3Ccircle cx='390' cy='30' r='1.500'/%3E%3Ccircle cx='280' cy='200' r='1.700'/%3E%3Ccircle cx='100' cy='210' r='1.400'/%3E%3C/g%3E%3C/svg%3E");
+  color-scheme: light;
 }
-:root[data-element='feuer'] { --grund: var(--feuer); --tief: #531520; }
-:root[data-element='erde'] { --grund: var(--erde); --tief: #38260e; }
-:root[data-element='luft'] { --grund: var(--luft); --tief: #233469; }
-:root[data-element='wasser'] { --grund: var(--wasser); --tief: #0a3b37; }
+:root[data-element='feuer'] { --grund: var(--feuer); }
+:root[data-element='erde'] { --grund: var(--erde); }
+:root[data-element='luft'] { --grund: var(--luft); }
+:root[data-element='wasser'] { --grund: var(--wasser); }
 
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--grund); -webkit-text-size-adjust: 100%; }
-body { background: var(--grund); color: var(--mond); font: 420 17px/1.55 var(--text); min-height: 100dvh; overflow-x: clip; transition: background-color 420ms ease; -webkit-font-smoothing: antialiased; }
-h1, h2, blockquote { font-family: var(--titel); font-weight: 500; line-height: 1.08; text-wrap: balance; }
-h3 { font: 600 15px/1.3 var(--text); }
+html { background: var(--papier); -webkit-text-size-adjust: 100%; }
+body { background: var(--papier); color: var(--tusche); font: 450 19px/1.45 var(--text); font-variant-numeric: lining-nums; min-height: 100dvh; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, blockquote { font-family: var(--titel); font-weight: 500; line-height: 1.02; text-wrap: balance; }
+h3 { font: 600 17px/1.3 var(--text); }
 p { text-wrap: pretty; }
 ul { list-style: none; padding: 0; }
 button, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; opacity: 0.35; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-:focus-visible { outline: 2px solid var(--mond); outline-offset: 3px; border-radius: 3px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
 .seite { padding: 116px var(--rand) 72px; }
-.klein { font-size: 15px; color: var(--leise); }
+.klein { font-size: 17px; color: var(--leise); }
 .verweis { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: var(--linie); transition: text-decoration-color 160ms ease; }
 
+/* Farbabschnitte stoßen mit geschnittener Kante aneinander */
+.besonders, .lichtbuehne, .himmelsuhr, .paar, .fund, .abend, .elemente-tafel { position: relative; }
+.besonders::before, .lichtbuehne::before, .himmelsuhr::before, .paar::before, .fund::before, .abend::before, .elemente-tafel::before { content: ''; position: absolute; z-index: 1; inset: -13px 0 auto; height: 14px; background: var(--flaeche); -webkit-mask: var(--schnitt) repeat-x; mask: var(--schnitt) repeat-x; pointer-events: none; }
+
 /* Kopfzeile */
-header { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px var(--rand); }
-.marke { font: 550 21px/44px var(--titel); white-space: nowrap; }
+header { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px var(--rand); color: var(--knochen); }
+:root[data-element='jahr'] header, :root[data-element='wissen'] header { color: var(--tusche); }
+.marke { font: 550 27px/44px var(--titel); white-space: nowrap; }
 nav { display: flex; gap: 4px; align-items: center; }
-nav button { height: 44px; padding: 0 14px; font-size: 16px; position: relative; }
-nav button::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 1.5px; background: var(--mond); transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--aus); }
+nav button { height: 44px; padding: 0 14px; font-size: 19px; position: relative; }
+nav button::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 7px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--aus); }
 nav button[aria-current]::after { transform: none; }
-nav .heute { background: var(--mond); color: var(--grund); border-radius: 22px; margin-left: 8px; font-weight: 600; height: 38px; }
+nav .heute { background: var(--knochen); color: var(--tusche); border-radius: 22px; margin-left: 8px; font-weight: 600; height: 38px; }
+:root[data-element='jahr'] nav .heute, :root[data-element='wissen'] nav .heute { background: var(--tusche); color: var(--knochen); }
 nav .heute::after { display: none; }
-nav button:active, .knopf:active, .rund:active, .pfeil:active { transform: scale(0.97); }
+nav button:active, .knopf:active, .pfeil:active { transform: scale(0.97); }
 
 /* Szene der Tagesansicht */
-.szene { position: relative; height: clamp(540px, 84svh, 940px); user-select: none; -webkit-user-select: none; overflow: hidden; }
+.szene { user-select: none; -webkit-user-select: none; }
+.buehne { position: relative; height: clamp(460px, 82svh, 940px); overflow: hidden; background: var(--grund); }
 .ebene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .szene .bild { opacity: 0; transition: opacity 700ms ease; } .szene .bild[data-bereit] { opacity: 1; }
 .griff { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
 .griff:active { cursor: grabbing; }
-.griff:focus-visible { outline-offset: -6px; }
+.griff:focus-visible { outline: 3px solid var(--knochen); outline-offset: -8px; }
 .mondhuelle { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
 .mond { width: 100%; height: 100%; position: relative; view-transition-name: mond; }
-.mond::before { content: ''; position: absolute; inset: -42%; border-radius: 50%; background: radial-gradient(circle, rgb(242 236 221 / 0.2) 40%, rgb(242 236 221 / 0) 70%); }
+.strahlen { position: absolute; inset: -14%; width: 128%; height: 128%; overflow: visible; fill: none; stroke: var(--gold); stroke-linecap: round; animation: kreisen 180s linear infinite; }
+@keyframes kreisen { to { transform: rotate(360deg); } }
 .mond canvas, .mond-ersatz { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mond canvas { opacity: 0; transition: opacity 300ms ease; }
 .mond canvas[data-bereit] { opacity: 1; }
 .mond:has(canvas[data-bereit]) .mond-ersatz { opacity: 0; transition: opacity 300ms ease 200ms; }
 .mond-ersatz, .phasenbild { background: url('/moon/phasen.webp') 0 0 / 1000% 600%; }
 .phasenbild { display: block; flex: none; }
-.szenentext { position: absolute; inset: auto 0 0; padding: 90px var(--rand) 44px; background: linear-gradient(rgb(12 14 24 / 0), rgb(12 14 24 / 0.72)); pointer-events: none; }
+.szenentext { padding: 4px var(--rand) 40px; }
 .datumzeile { display: flex; align-items: center; gap: 22px; }
 .pfeil + .pfeil { margin-left: -10px; }
-.datumzeile h1 { font-size: clamp(32px, 5vw, 72px); letter-spacing: -0.012em; line-height: 1.02; }
-.datumzeile p { font-size: 19px; margin-top: 6px; }
-.datumzeile .ereignis { margin-top: 1px; font-size: 17px; line-height: 1.35; max-width: 62ch; }
-.pfeil { pointer-events: auto; flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: rgb(12 14 24 / 0.42); transition: background-color 160ms ease, transform 160ms var(--aus); }
-.ziehhinweis { position: absolute; right: var(--rand); bottom: 66px; font-size: 15px; transition: opacity 240ms ease; }
+.datumzeile h1 { font-size: clamp(42px, 6vw, 88px); line-height: 0.98; }
+.datumzeile p { font-size: 22px; margin-top: 4px; }
+.datumzeile .ereignis { margin-top: 1px; font-size: 19px; line-height: 1.35; max-width: 62ch; }
+.pfeil { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: var(--tusche); color: var(--knochen); transition: background-color 160ms ease, transform 160ms var(--aus); }
+.ziehhinweis { position: absolute; right: var(--rand); bottom: 18px; font-size: 17px; padding: 3px 14px 4px; border-radius: 20px; background: var(--papier); pointer-events: none; transition: opacity 240ms ease; }
 .ziehhinweis[data-weg] { opacity: 0; }
-.lineal { position: absolute; inset: auto 0 0; width: 100%; height: 40px; pointer-events: none; }
+.lineal { display: block; width: 100%; height: 44px; pointer-events: none; }
 
 .leistenmarke { height: 1px; margin-top: -1px; }
-.tagesleiste { position: fixed; z-index: 7; top: 12px; left: 50%; display: flex; align-items: center; gap: 12px; padding: 4px 6px; background: var(--mond); color: #1c2238; border-radius: 30px; box-shadow: 0 10px 34px rgb(6 8 18 / 0.45); transform: translate(-50%, -160%); transition: transform 280ms var(--aus); }
+.tagesleiste { position: fixed; z-index: 7; top: 12px; left: 50%; display: flex; align-items: center; gap: 12px; padding: 4px 6px; background: var(--tusche); color: var(--knochen); border-radius: 30px; box-shadow: 0 8px 26px rgb(31 27 44 / 0.3); transform: translate(-50%, -160%); transition: transform 280ms var(--aus); }
 .tagesleiste[data-frei] { transform: translate(-50%, 0); }
 .tagesleiste button { width: 44px; height: 44px; display: grid; place-items: center; }
-.tagesleiste span:not(.phasenbild) { font: 550 19px/1 var(--titel); min-width: 9.2em; text-align: center; white-space: nowrap; }
-.tagesleiste .phasenbild { background-color: #1c2238; border-radius: 50%; }
+.tagesleiste span:not(.phasenbild) { font: 550 23px/1 var(--titel); min-width: 8.6em; text-align: center; white-space: nowrap; }
 
-.titel { font-size: clamp(32px, 3.7vw, 52px); letter-spacing: -0.01em; }
-.lichtbuehne .titel, .koerper .titel, .pflanze .titel, .himmelsuhr .titel { text-align: center; position: relative; }
-.lichtbuehne .titel { padding: 56px 0 14px; }
-.himmelsuhr .titel { padding: 72px 16px 0; }
-.koerper .titel, .pflanze .titel { margin-bottom: 30px; }
+.titel { font-size: clamp(40px, 4.7vw, 68px); }
+.lichtbuehne .titel, .koerper .titel, .pflanze .titel, .himmelsuhr .titel { text-align: center; }
+.lichtbuehne .titel::after, .koerper .titel::after, .pflanze .titel::after, .himmelsuhr .titel::after { content: ''; display: block; width: 154px; height: 14px; margin: 14px auto 0; background: var(--kette) repeat-x; }
+.lichtbuehne .titel { padding: 60px 0 26px; }
+.himmelsuhr .titel { padding: 64px 16px 0; }
+.koerper .titel, .pflanze .titel { margin-bottom: 34px; }
 .abendkopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
-.monatsicht .titel { margin-top: 44px; }
+.monatsicht .titel { margin-top: 52px; }
 
 /* Besondere Tage */
-.brauchknopf { pointer-events: auto; font: 550 19px/1.3 var(--titel); min-height: 44px; margin: -8px 18px -8px 0; border-bottom: 0; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
-.besonders { background: #0c0e18; }
-.besonders + .lichtbuehne .kegel { mask-image: linear-gradient(transparent 120px, #000 380px); }
-.gemaelde { position: relative; height: clamp(400px, 88svh, 920px); overflow: hidden; }
+.brauchknopf { font: 550 25px/1.3 var(--titel); min-height: 44px; margin: -6px 18px -6px 0; color: var(--ziegel); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+.besonders { background: var(--papier); --flaeche: transparent; }
+.gemaelde { position: relative; height: clamp(400px, 84svh, 900px); overflow: hidden; }
 .gemaeldegrund, .gemaelde canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gemaeldegrund { background: center 62% / cover; filter: brightness(0.86); } .gemaelde canvas { opacity: 0; transition: opacity 600ms ease; } .gemaelde canvas[data-bereit] { opacity: 1; }
-.gemaeldetext { position: absolute; inset: auto 0 0; padding: 140px var(--rand) 26px; background: linear-gradient(rgb(12 14 24 / 0), rgb(12 14 24 / 0.55) 55%, #0c0e18); }
-.gemaeldetext h2.titel { font-size: clamp(42px, 6.4vw, 92px); line-height: 1.02; text-wrap: balance; } .gemaeldetext p { font-size: 20px; margin-top: 8px; }
-.brauch { padding: 10px var(--rand) 72px; }
-.brauchkurz { font: 500 clamp(23px, 2.5vw, 33px)/1.28 var(--titel); max-width: 34ch; }
-.brauchlisten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 32px 56px; margin-top: 34px; }
-.brauch h3 { font: 500 24px/1.2 var(--titel); margin-bottom: 10px; } .brauch li, .brauchlisten p { font-size: 18px; line-height: 1.45; max-width: 44ch; } .brauch li + li { margin-top: 9px; }
-.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 195px), 1fr)); gap: 26px 20px; margin-top: 20px; }
+.gemaeldegrund { background: center 62% / cover; } .gemaelde canvas { opacity: 0; transition: opacity 600ms ease; } .gemaelde canvas[data-bereit] { opacity: 1; }
+.brauch { position: relative; padding: 34px var(--rand) 72px; background: var(--papier); }
+.brauch::before { content: ''; position: absolute; inset: -13px 0 auto; height: 14px; background: var(--papier); -webkit-mask: var(--schnitt) repeat-x; mask: var(--schnitt) repeat-x; }
+.brauchkopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 26px; }
+.brauchkopf .titel { font-size: clamp(52px, 7.6vw, 116px); line-height: 0.94; } .brauchkopf p { font-size: 23px; }
+.brauchkurz { font-size: clamp(22px, 2.1vw, 28px); line-height: 1.3; max-width: 46ch; margin-top: 18px; }
+.brauchlisten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 34px 48px; margin-top: 40px; }
+.brauchlisten > div { padding-left: 34px; background: var(--kette) 0 6px / 14px 14px repeat-y; }
+.brauch h3 { font: 550 31px/1.1 var(--titel); margin-bottom: 10px; } .brauch li, .brauchlisten p { font-size: 20px; line-height: 1.42; max-width: 42ch; } .brauch li + li { margin-top: 9px; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 30px 22px; margin-top: 20px; }
 .kacheln button { display: block; width: 100%; text-align: left; }
-.kacheln img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; transition: transform 420ms var(--aus); }
-.kacheln b { display: block; font: 500 23px/1.2 var(--titel); margin-top: 12px; } .kacheln span { font-size: 16px; }
+.kacheln img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 420ms var(--aus); }
+.kacheln b { display: block; font: 550 28px/1.05 var(--titel); margin-top: 12px; } .kacheln span { font-size: 18px; }
 .jahr > .titel { margin-top: 72px; }
 
-/* Gegenstände im Mondlicht */
+/* Medaillons für Haus und Garten */
 .gegenstand { display: block; background: url('/bild/objekte.webp') 0 0 / 600% 600%; }
-.lichtbuehne { position: relative; padding: 0 var(--rand) 88px; overflow: hidden; background: linear-gradient(#0c0e18, color-mix(in oklab, var(--tief) 70%, #0c0e18) 34%, #0c0e18); transition: background 420ms ease; }
-.kegel { position: absolute; left: 50%; top: -120px; width: min(1500px, 170vw); height: 980px; transform: translateX(-50%); opacity: calc(0.45 + var(--licht) * 0.55); transition: opacity 500ms ease;
-  background: radial-gradient(56% 74% at 50% 6%, rgb(242 236 221 / 0.42), rgb(242 236 221 / 0.13) 46%, rgb(242 236 221 / 0) 78%); pointer-events: none; }
+.lichtbuehne { padding: 0 var(--rand) 76px; overflow-x: clip; --flaeche: var(--rosa); background: var(--flaeche); }
 .feld { position: relative; max-width: 1240px; margin: 0 auto; transition: height 700ms var(--aus); }
 .feld .raum { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; height: 100%; pointer-events: none; }
 .feld li { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .feld li button { position: absolute; left: 0; top: calc(var(--g) * -0.5); transform: translateX(-50%); width: calc(var(--g) + 18px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .feld .gegenstand { width: var(--g); height: var(--g); }
 .feld[data-raum] .gegenstand { background: none; }
-.name { font: 500 21px/1.16 var(--titel); text-align: center; text-wrap: balance; transition: color 400ms ease; }
-.name em { display: block; font: 420 15px/1.3 var(--text); opacity: 0.8; margin-top: 2px; }
-.feld li[data-stufe='1'] .name { font: 450 16px/1.22 var(--text); }
-.feld li[data-stufe='-1'] .name { font: 450 16px/1.22 var(--text); color: #a9adbd; }
+.name { font: 550 25px/1.06 var(--titel); text-align: center; text-wrap: balance; transition: color 400ms ease; }
+.name em { display: block; font: 450 17px/1.3 var(--text); margin-top: 2px; }
+.feld li[data-stufe='1'] .name { font: 500 18px/1.18 var(--text); }
+.feld li[data-stufe='-1'] .name { font: 500 18px/1.18 var(--text); color: var(--knochen); }
 .feld li[data-stufe='0'] { visibility: hidden; opacity: 0; }
-.schatten { position: absolute; inset: 0 0 auto; border-top: 1px solid rgb(242 236 221 / 0.2); transition: transform 700ms var(--aus); }
-.schatten span { position: absolute; top: 16px; left: 0; right: 0; text-align: center; font: 500 21px var(--titel); color: #a9adbd; }
+.schatten { position: absolute; inset: 0 0 auto; color: var(--knochen); transition: transform 700ms var(--aus); }
+.schatten::before, .schatten::after { content: ''; position: absolute; left: calc(50% - 50vw); width: 100vw; background: var(--tusche); }
+.schatten::before { top: 13px; height: calc(var(--tief) + 64px); } .schatten::after { top: 0; height: 14px; -webkit-mask: var(--schnitt) repeat-x; mask: var(--schnitt) repeat-x; }
+.schatten[data-leer] { display: none; }
+.schatten span { position: absolute; z-index: 1; top: 32px; left: 0; right: 0; text-align: center; font: 550 31px/1.1 var(--titel); }
 
-.karte { position: fixed; z-index: 9; right: 24px; bottom: 24px; width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); overflow-y: auto; background: var(--mond); color: #1c2238; border-radius: 8px; padding: 20px 26px 26px; box-shadow: 0 26px 80px rgb(4 6 14 / 0.6); transform: none; opacity: 1; transition: transform 260ms var(--aus), opacity 200ms ease; outline: 0; --leise: #4b5068; --linie: #c9c3b2; }
+.karte { position: fixed; z-index: 9; right: 24px; bottom: 24px; width: min(410px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); overflow-y: auto; background: var(--papier); color: var(--tusche); border-radius: 6px; padding: 20px 26px 26px; box-shadow: 0 20px 60px rgb(31 27 44 / 0.42); transform: none; opacity: 1; transition: transform 260ms var(--aus), opacity 200ms ease; outline: 0; }
 @starting-style { .karte { transform: translateY(28px); opacity: 0; } }
-.karte .gegenstand { width: 200px; height: 200px; margin: 0 auto 6px; }
-.karte h3 { font: 500 30px/1.1 var(--titel); }
-.karte p { margin-top: 10px; } .karte .urteil { font-weight: 650; margin-top: 6px; }
+.karte .gegenstand { width: 220px; height: 220px; margin: 0 auto 10px; }
+.karte h3 { font: 550 38px/1 var(--titel); }
+.karte p { margin-top: 10px; } .karte .urteil { font-weight: 700; margin-top: 8px; }
 .kartezu { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; display: grid; place-items: center; }
-.karte .knopf { background: #1c2238; color: var(--mond); }
-.karte :focus-visible { outline-color: #1c2238; }
 .naechstemonde { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0 6px; }
-.naechstemonde button { display: grid; justify-items: center; gap: 6px; font-size: 14px; padding: 4px 0; }
-.naechstemonde .phasenbild { width: 52px; height: 52px; background-color: #1c2238; border-radius: 50%; }
+.naechstemonde button { display: grid; justify-items: center; gap: 6px; font-size: 16px; padding: 4px 0; }
+.naechstemonde .phasenbild { width: 60px; height: 60px; }
 
 /* Himmelsuhr */
-.himmelsuhr { position: relative; background: radial-gradient(60% 60% at 50% 46%, color-mix(in oklab, var(--tief) 75%, #0c0e18), #0c0e18); }
+.himmelsuhr { --flaeche: var(--blau); background: var(--flaeche); color: var(--knochen); }
 .uhrflaeche { height: clamp(440px, 86svh, 860px); cursor: grab; } .uhrflaeche:active { cursor: grabbing; }
 .uhrflaeche canvas { display: block; opacity: 0; transition: opacity 700ms ease; } .uhrflaeche[data-bereit] canvas { opacity: 1; }
 .uhrflaeche[data-ohne] { height: 0; }
 
 /* Körper und Pflanze */
-.paar { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); background: var(--grund); transition: background-color 420ms ease; }
-.koerper { position: relative; padding: 56px 24px 48px var(--rand); }
+.paar { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); --flaeche: linear-gradient(90deg, var(--papier) 61.538%, var(--salbei) 0); }
+.koerper { position: relative; padding: 60px 24px 56px var(--rand); background: var(--papier); }
 .figurfeld { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; }
 .figurfeld ul { display: grid; gap: 14px; } .figurfeld .links { grid-column: 1; } .figurfeld .rechts { grid-column: 3; } .figur { grid-column: 2; grid-row: 1; }
 .figurfeld li button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; } .figurfeld .links button { flex-direction: row-reverse; text-align: right; }
-.figurfeld .name { text-align: inherit; flex: 1; font-size: 19px; }
-.figurfeld .gegenstand { width: 96px; height: 96px; flex: none; transition: transform 240ms var(--aus); }
-.figurfeld li[data-stufe='2'] .gegenstand { width: 128px; height: 128px; }
-.figurfeld li[data-stufe='1'] .name { font: 450 16px/1.25 var(--text); }
-.figurfeld li[data-stufe='-1'] { opacity: 0.8; } .figurfeld li[data-stufe='-1'] .gegenstand { width: 78px; height: 78px; filter: brightness(0.35) saturate(0.5); } .figurfeld li[data-stufe='-1'] .name { font: 450 16px/1.25 var(--text); }
-.figur { position: relative; height: clamp(440px, 74svh, 700px); aspect-ratio: 527 / 1121; container-type: size; }
+.figurfeld .name { text-align: inherit; flex: 1; font-size: 23px; }
+.figurfeld .gegenstand { width: 104px; height: 104px; flex: none; transition: transform 240ms var(--aus); }
+.figurfeld li[data-stufe='2'] .gegenstand { width: 136px; height: 136px; }
+.figurfeld li[data-stufe='1'] .name, .figurfeld li[data-stufe='-1'] .name { font: 500 18px/1.2 var(--text); }
+.figurfeld li[data-stufe='-1'] .gegenstand { width: 84px; height: 84px; filter: grayscale(0.85) opacity(0.55); }
+.figur { position: relative; height: clamp(460px, 80svh, 760px); aspect-ratio: 1069 / 2335; container-type: size; }
 .figur .matt, .figur .hell, .pflanzenbild .matt, .pflanzenbild .hell { position: absolute; inset: 0; background-size: 100% 100%; }
 .figur .hell, .pflanzenbild .hell { opacity: 1; transition: opacity 700ms var(--aus); }
 @starting-style { .figur .hell, .pflanzenbild .hell { opacity: 0; } }
-.schein { position: absolute; width: calc(var(--r) * 3.4); height: calc(var(--r) * 3.4); margin: calc(var(--r) * -1.7); border-radius: 50%; background: radial-gradient(circle, rgb(255 226 160 / 0.55), rgb(255 226 160 / 0) 68%); animation: atmen 4.5s ease-in-out infinite alternate; }
-@keyframes atmen { from { opacity: 0.6; transform: scale(0.94); } to { opacity: 1; transform: scale(1.05); } }
-.figurtext { text-align: center; font-size: 19px; margin-top: 20px; } .figurtext b { font: 500 23px var(--titel); }
-.pflanze { position: relative; display: grid; align-content: start; justify-items: center; padding: 56px var(--rand) 48px 24px; background: var(--tief); transition: background-color 420ms ease; }
-.pflanzenbild { position: relative; width: min(100%, 400px); aspect-ratio: 732 / 891; }
-.pflanze h3 { font: 500 clamp(27px, 2.8vw, 38px)/1.1 var(--titel); margin-top: 20px; }
-
-.pflanzentext { max-width: 40ch; text-align: center; margin-top: 10px; font-size: 18px; }
-.pflanzentage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 24px; width: min(100%, 460px); }
-.pflanzentage button { display: grid; justify-items: center; width: 100%; font-size: 15px; line-height: 1.35; opacity: 0.78; padding: 4px 0; }
-.pflanzentage b { font: 500 18px/1.3 var(--titel); } .pflanzentage button[aria-current] { opacity: 1; } .pflanzentage button[aria-current] b { border-bottom: 1px solid var(--mond); }
-.pflanzentage .gegenstand { width: min(84px, 20vw); height: auto; aspect-ratio: 1; transition: transform 200ms var(--aus); }
+.schein { position: absolute; width: calc(var(--r) * 3.2); height: calc(var(--r) * 3.2); margin: calc(var(--r) * -1.6); border-radius: 50%; background: repeating-conic-gradient(var(--gold) 0 2.4deg, transparent 0 15deg); -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 63% 98%, transparent); mask: radial-gradient(closest-side, transparent 62%, #000 63% 98%, transparent); animation: kreisen 60s linear infinite; }
+.figurtext { text-align: center; font-size: 21px; margin-top: 46px; } .figurtext b { font: 550 29px var(--titel); }
+.pflanze { position: relative; display: grid; align-content: start; justify-items: center; padding: 60px var(--rand) 56px 24px; background: var(--salbei); }
+.pflanzenbild { position: relative; width: min(100%, 420px); aspect-ratio: 1582 / 2047; }
+.pflanze h3 { font: 550 clamp(34px, 3.5vw, 50px)/1 var(--titel); margin-top: 22px; }
+.pflanzentext { max-width: 40ch; text-align: center; margin-top: 12px; font-size: 20px; }
+.pflanzentage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 26px; width: min(100%, 480px); }
+.pflanzentage button { display: grid; justify-items: center; width: 100%; font-size: 17px; line-height: 1.3; padding: 4px 0; }
+.pflanzentage button:disabled { opacity: 1; }
+.pflanzentage b { font: 550 21px/1.3 var(--titel); } .pflanzentage button[aria-current] b { border-bottom: 2px solid var(--ziegel); }
+.pflanzentage .gegenstand { width: min(92px, 21vw); height: auto; aspect-ratio: 1; transition: transform 200ms var(--aus); }
 
 /* Kraut oder Stein */
-.fund { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 24px 56px; padding: 0 var(--rand); background: linear-gradient(var(--grund), var(--tief)); transition: background 420ms ease; overflow: hidden; }
+.fund { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 24px 56px; padding: 0 var(--rand); --flaeche: var(--mais); background: var(--flaeche); }
 .reliefbild { position: relative; height: clamp(420px, 82svh, 820px); }
 .reliefbild img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
 .reliefbild:has(canvas[data-bereit]) img { visibility: hidden; }
 .reliefbild canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.fundtext h3 { font: 500 clamp(27px, 2.8vw, 38px)/1.1 var(--titel); margin-top: 18px; }
-.fundtext p { font-size: 20px; margin-top: 16px; max-width: 38ch; }
+.fundtext { padding-left: 38px; background: var(--kette) 0 0 / 14px 14px repeat-y; }
+.fundtext h3 { font: 550 clamp(34px, 3.6vw, 52px)/1 var(--titel); margin-top: 16px; color: var(--ziegel); }
+.fundtext p { font-size: 22px; margin-top: 14px; max-width: 36ch; }
 
-.abend { overflow-x: clip; background: #0c0e18; padding: 72px var(--rand) 56px; }
-.bogen { position: relative; height: clamp(190px, 27vw, 320px); margin-bottom: 52px; }
+.abend { overflow-x: clip; --flaeche: var(--luft); background: var(--flaeche); color: var(--knochen); padding: 72px var(--rand) 56px; }
+.bogen { position: relative; height: clamp(210px, 28vw, 340px); margin: 34px 0 60px; }
 .bogen svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.sonnenflaeche { fill: var(--luft); opacity: 0.55; } .mondflaeche { fill: var(--mond); opacity: 0.1; }
-.mondlinie { fill: none; stroke: var(--mond); stroke-width: 2; vector-effect: non-scaling-stroke; } .horizont { stroke: var(--mond); opacity: 0.45; vector-effect: non-scaling-stroke; }
-.bogenmond { position: absolute; margin: -23px; }
-.marke-zeit { position: absolute; top: calc(76% + 10px); transform: translateX(-50%); text-align: center; font-size: 15px; color: #b9bccb; white-space: nowrap; } .marke-zeit b { display: block; font: 500 24px/1.1 var(--titel); color: var(--mond); }
-.ort { font-size: 18px; color: #b9bccb; }
-.ort select { background: transparent; border: 0; border-bottom: 1px solid #4b5068; color: var(--mond); height: 44px; max-width: 100%; } .ort option { background: #1c2238; }
-.abendzeile { display: grid; grid-template-columns: 7fr 5fr; gap: 32px 56px; align-items: end; margin-top: 56px; }
-.abendzeile { align-items: start; } .abendzeile blockquote { font-size: clamp(25px, 2.6vw, 36px); max-width: 24ch; margin-top: 18px; }
-.notiz label { font: 500 clamp(32px, 3.7vw, 52px)/1.08 var(--titel); letter-spacing: -0.01em; display: block; margin-bottom: 18px; }
-.notiz textarea { width: 100%; resize: vertical; background: transparent; border: 1px solid #4b5068; border-radius: 4px; padding: 12px 14px; line-height: 1.5; }
-.notiz textarea::placeholder { color: #a9adbd; opacity: 1; }
-.notiz p { font-size: 15px; color: #a9adbd; min-height: 24px; margin-top: 4px; }
+.sonnenflaeche { fill: var(--mais); } .mondflaeche { fill: var(--blau); opacity: 0.86; }
+.mondlinie { fill: none; stroke: var(--knochen); stroke-width: 2.5; vector-effect: non-scaling-stroke; } .horizont { stroke: var(--knochen); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.bogenmond { position: absolute; margin: -36px; } .bogensonne { position: absolute; width: 124px; height: 124px; margin: -62px; }
+.marke-zeit { position: absolute; top: calc(76% + 10px); transform: translateX(-50%); text-align: center; font-size: 17px; white-space: nowrap; } .marke-zeit b { display: block; font: 550 31px/1 var(--titel); }
+.ort { font-size: 20px; }
+.ort select { background: transparent; border: 0; border-bottom: 1px solid var(--linie); height: 44px; max-width: 100%; } .ort option { background: var(--papier); color: var(--tusche); }
+.abendzeile { display: grid; grid-template-columns: 7fr 5fr; gap: 32px 56px; align-items: start; margin-top: 60px; }
+.abendzeile blockquote { font-size: clamp(31px, 3.4vw, 48px); max-width: 22ch; margin-top: 18px; }
+.notiz label { font: 500 clamp(40px, 4.7vw, 68px)/1.02 var(--titel); display: block; margin-bottom: 18px; }
+.notiz textarea { width: 100%; resize: vertical; background: var(--papier); color: var(--tusche); border: 0; border-radius: 3px; padding: 12px 16px; line-height: 1.45; }
+.notiz textarea::placeholder { color: #625c6b; opacity: 1; }
+.notiz p { font-size: 17px; min-height: 24px; margin-top: 4px; }
 
 /* Kopfbild des Monats */
-.panorama { position: relative; height: clamp(320px, 56svh, 600px); overflow: hidden; background: linear-gradient(#0c0e18, #1c2238 60%, #2b3355); }
+.panorama { position: relative; height: clamp(330px, 66svh, 700px); overflow: hidden; background: var(--blau); }
+.panorama::before, .uhrflaeche { background: var(--sterne); }
+.panorama::before { content: ''; position: absolute; inset: 60px 0 0; }
 .panorama .mond { view-transition-name: none; }
-.panoramatext { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 22px; padding: 80px var(--rand) 24px; background: linear-gradient(rgb(12 14 24 / 0), rgb(12 14 24 / 0.6)); }
-.panoramatext h1 { font-size: clamp(46px, 8vw, 116px); letter-spacing: -0.014em; line-height: 1; }
-.monatsicht .seite { padding-top: 26px; }
-.monatsicht .wahl .satz { font-size: 29px; }
-.monatsicht .wahlfeld { top: calc(clamp(320px, 56svh, 600px) - 160px); }
+.panoramatext { display: flex; align-items: center; gap: 22px; padding: 26px var(--rand) 0; }
+.panoramatext h1 { font-size: clamp(60px, 9.6vw, 146px); line-height: 0.86; padding-bottom: 0.08em; }
+.monatsicht .seite { padding-top: 22px; }
+.monatsicht .wahl .satz { font-size: 36px; }
+.monatsicht .wahlfeld { top: 120px; }
 .tierkreisfigur { display: block; aspect-ratio: 1; background: url('/bild/tierkreis.webp') 0 0 / 400% 300%; }
-.reihe .tierkreisfigur { position: absolute; top: 50%; transform: translate(-50%, -50%); opacity: 0.3; pointer-events: none; }
+.reihe .tierkreisfigur { position: absolute; top: 50%; transform: translate(-50%, -50%); opacity: 0.5; pointer-events: none; }
 
 /* Auswahl „Gute Tage für …“ */
 .wahl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; }
-.wahl h1 { font-size: clamp(34px, 4.6vw, 64px); letter-spacing: -0.01em; }
-.wahlknopf { font: inherit; letter-spacing: inherit; text-align: left; border-bottom: 2px solid var(--mond); line-height: 1.12; }
-.wahlknopf svg { width: 0.62em; height: 0.62em; margin-left: 0.16em; vertical-align: 0; }
-.still { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; color: var(--leise); }
+.wahl h1 { font-size: clamp(42px, 5.8vw, 84px); }
+.wahlknopf { font: inherit; text-align: left; color: var(--ziegel); border-bottom: 3px solid var(--ziegel); line-height: 1; padding-bottom: 0.06em; }
+.wahlknopf svg { width: 0.56em; height: 0.56em; margin-left: 0.16em; vertical-align: 0; }
+.still { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
 .still svg { width: 18px; }
-.wahlfeld { position: absolute; inset: auto; top: 204px; left: var(--rand); right: var(--rand); width: auto; max-width: 1300px; max-height: none; border: 0; border-radius: 6px; background: var(--mond); color: #1c2238; padding: 28px 32px 32px; box-shadow: 0 24px 70px rgb(6 8 18 / 0.55); opacity: 1; transform: none; transform-origin: 30% 0; transition: opacity 180ms var(--aus), transform 180ms var(--aus); }
+.wahlfeld { position: absolute; inset: auto; top: 204px; left: var(--rand); right: var(--rand); width: auto; max-width: 1300px; max-height: none; border: 0; border-radius: 6px; background: var(--rosa); color: var(--tusche); padding: 28px 32px 32px; box-shadow: 0 20px 60px rgb(31 27 44 / 0.42); opacity: 1; transform: none; transform-origin: 30% 0; transition: opacity 180ms var(--aus), transform 180ms var(--aus); }
 .wahlfeld:popover-open { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 @starting-style { .wahlfeld:popover-open { opacity: 0; transform: scale(0.97); } }
-.wahlfeld h2 { font-size: 30px; margin-bottom: 12px; }
-.wahlfeld ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
-.wahlfeld li button { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; height: 100%; text-align: center; font-size: 15px; line-height: 1.2; border-radius: 6px; padding: 6px 4px 10px; }
-.wahlfeld li button[aria-pressed='true'] { background: #1c2238; color: var(--mond); }
-.wahlfeld .gegenstand { width: 84px; height: 84px; transition: transform 200ms var(--aus); }
-.wahlfeld :focus-visible { outline-color: #1c2238; }
+.wahlfeld h2 { font-size: 38px; margin-bottom: 12px; }
+.wahlfeld ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
+.wahlfeld li button { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; height: 100%; text-align: center; font-size: 17px; line-height: 1.12; border-radius: 6px; padding: 6px 4px 10px; }
+.wahlfeld li button[aria-pressed='true'] { background: var(--tusche); color: var(--knochen); }
+.wahlfeld .gegenstand { width: 92px; height: 92px; transition: transform 200ms var(--aus); }
 
-.einleitung { margin-top: 16px; font-size: 19px; max-width: 78ch; }
-.legende { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; }
+.einleitung { margin-top: 16px; max-width: 78ch; }
+.legende { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 18px; }
 .legende span { display: inline-flex; align-items: center; gap: 9px; }
 .elemente { margin-top: 14px; }
-.muster { width: 26px; height: 16px; display: inline-block; border-radius: 2px; background: var(--luft); }
+.muster { width: 28px; height: 18px; display: inline-block; background: var(--luft); }
 .muster.feuer { background: var(--feuer); } .muster.erde { background: var(--erde); } .muster.wasser { background: var(--wasser); }
-.muster.s1 { background: color-mix(in srgb, var(--luft) 60%, #0c0e18); }
-.muster.s-1 { background: repeating-linear-gradient(-45deg, #0c0e18 0 4px, #55596b 4px 5px); }
-.filterzeile { display: grid; grid-template-columns: 200px 5fr 6fr; gap: 16px 40px; align-items: center; margin-top: 12px; }
-.filterzeile .gegenstand { width: 200px; height: 200px; transition: transform 420ms var(--aus), opacity 240ms ease; }
+.muster.s1 { background: color-mix(in srgb, var(--luft) 58%, var(--papier)); }
+.muster.s-1 { background: repeating-linear-gradient(-45deg, transparent 0 4px, var(--leise) 4px 5px); box-shadow: inset 0 0 0 1px var(--linie); }
+.filterzeile { display: grid; grid-template-columns: 210px 5fr 6fr; gap: 16px 40px; align-items: center; margin-top: 18px; }
+.filterzeile .gegenstand { width: 210px; height: 210px; transition: transform 420ms var(--aus), opacity 240ms ease; }
 @starting-style { .filterzeile .gegenstand { transform: scale(0.9); opacity: 0; } }
-.filterzeile .regel { font-size: 19px; max-width: 52ch; }
+.filterzeile .regel { font-size: 21px; max-width: 50ch; }
 .filterzeile .klein { margin-top: 8px; max-width: 64ch; }
 .naechste { margin-top: 12px; }
 .naechste button { margin-right: 18px; min-height: 32px; white-space: nowrap; }
-.knopf { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 18px; background: var(--mond); color: var(--nacht); font-weight: 600; border-radius: 22px; transition: transform 160ms var(--aus); }
-.zweiter { background: transparent; color: var(--mond); box-shadow: inset 0 0 0 1px var(--mond); text-decoration: none; margin-left: 10px; }
+.knopf { display: inline-flex; gap: 10px; align-items: center; min-height: 46px; margin-top: 12px; padding: 0 20px; background: var(--tusche); color: var(--knochen); font-weight: 600; border-radius: 23px; transition: transform 160ms var(--aus); }
+.zweiter { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; text-decoration: none; margin-left: 10px; }
 .knopf svg { width: 20px; height: 20px; }
 
 /* Reihen in Monat und Jahr */
-.reihe { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 66px; }
+.reihe { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 68px; color: var(--knochen); }
 .reihe canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .zelle { position: relative; }
 .zelle button { position: absolute; inset: 0; width: 100%; }
-.zelle .phasenbild { position: absolute; left: 50%; top: calc(36% + var(--y) * 10.6px); width: 22px; height: 22px; margin: -11px; transition: transform 200ms var(--aus), opacity 280ms ease; }
-.nr { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 13px; line-height: 1.2; font-variant-numeric: tabular-nums; transition: opacity 280ms ease; }
+.zelle .phasenbild { position: absolute; left: 50%; top: calc(36% + var(--y) * 10.9px); width: 26px; height: 26px; margin: -13px; transition: transform 200ms var(--aus), opacity 280ms ease; }
+.nr { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 15px; font-weight: 550; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; transition: opacity 280ms ease; }
 .nr small { display: none; }
-[data-sonntag] .nr { font-weight: 750; }
-[data-stufe='0'] .phasenbild, [data-stufe='-1'] .phasenbild { opacity: 0.3; }
-[data-stufe='0'] .nr, [data-stufe='-1'] .nr { opacity: 0.72; }
-[data-stufe='2'] .nr { font-weight: 750; }
-[data-heute]::before { content: ''; position: absolute; inset: 0; border: 2px solid var(--mond); }
-.zelle button:focus-visible { outline-offset: -2px; z-index: 1; }
-.notizpunkt { position: absolute; right: 4px; top: 4px; width: 7px; height: 7px; background: var(--mond); }
+[data-sonntag] .nr { font-weight: 850; }
+[data-stufe='0'], [data-stufe='-1'], [data-stufe='1'] { color: var(--tusche); }
+[data-stufe='0'] .phasenbild, [data-stufe='-1'] .phasenbild { opacity: 0.28; }
+[data-stufe='2'] .nr { font-weight: 850; left: 50%; right: auto; bottom: 3px; transform: translateX(-50%); padding: 0 6px 1px; background: var(--tusche); white-space: nowrap; }
+[data-heute]::before { content: ''; position: absolute; inset: 0; border: 3px solid var(--tusche); }
+.zelle button:focus-visible { outline-offset: -3px; z-index: 1; }
+.notizpunkt { position: absolute; right: 4px; top: 4px; width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); }
 
-.monate { display: grid; gap: 7px; margin-top: 30px; }
-.monate section { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; }
-.monate h2 { font-size: 25px; height: 66px; background: #1c2238 center 72% / 150% no-repeat; box-shadow: inset 90px 0 60px -30px rgb(12 14 24 / 0.75); }
-.monate h2 button { height: 100%; width: 100%; padding: 0 14px; text-align: left; text-decoration: underline transparent 1px; text-underline-offset: 0.2em; transition: text-decoration-color 160ms ease; }
+.monate { display: grid; gap: 8px; margin-top: 30px; }
+.monate section { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: center; }
+.monate h2 { font-size: 31px; height: 68px; background: var(--blau) center 88% / 118% no-repeat; }
+.monate h2 button { height: 100%; width: 100%; padding: 0 10px; text-align: left; display: flex; align-items: center; }
+.monate h2 span { background: var(--papier); padding: 3px 12px 5px; text-decoration: underline transparent 2px; text-underline-offset: 0.16em; transition: text-decoration-color 160ms ease; }
 .monate[data-n='16'] section, .monate[data-n='8'] section { grid-template-columns: 1fr; }
-.monate[data-n='16'], .monate[data-n='8'] { gap: 22px; }
-.monate[data-n='16'] h2, .monate[data-n='8'] h2 { font-size: 30px; height: 112px; background-size: 100%; background-position: center 80%; }
+.monate[data-n='16'], .monate[data-n='8'] { gap: 26px; }
+.monate[data-n='16'] h2, .monate[data-n='8'] h2 { font-size: 38px; height: 128px; background-size: 100%; background-position: center 80%; }
 
-.wochentage { display: grid; grid-template-columns: repeat(7, 1fr); margin: 18px 0 8px; color: var(--leise); font-size: 15px; padding-left: 12px; }
-.wochentage b { font-weight: 420; } .wochentage i { display: none; font-style: normal; }
-.wochen { display: grid; gap: 7px; }
-.reihe.gross { height: 164px; --hoch: 168px; }
-.reihe:has([data-stufe]) .tierkreisfigur { opacity: 0.12; }
-.gross .phasenbild { width: 56px; height: 56px; margin: -28px; top: calc(40% + var(--y) * 24.6px); }
-.gross .nr { left: 12px; right: auto; top: 8px; bottom: auto; font: 500 25px/1.1 var(--titel); }
-.beiwort { position: absolute; left: 4px; right: 4px; top: 118px; text-align: center; font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.termine { margin-top: 14px; columns: 2; column-gap: 56px; }
-.termine li { display: grid; grid-template-columns: 132px 1fr; gap: 16px; padding: 7px 0; break-inside: avoid; }
+.wochentage { display: grid; grid-template-columns: repeat(7, 1fr); margin: 24px 0 8px; font-size: 18px; padding-left: 12px; }
+.wochentage b { font-weight: 500; } .wochentage i { display: none; font-style: normal; }
+.wochen { display: grid; gap: 8px; }
+.reihe.gross { height: 168px; --hoch: 172px; }
+.reihe:has([data-stufe]) .tierkreisfigur { opacity: 0.1; }
+.gross .phasenbild { width: 72px; height: 72px; margin: -36px; top: calc(40% + var(--y) * 25.2px); }
+.gross .nr { left: 12px; right: auto; top: 6px; bottom: auto; font: 550 31px/1.05 var(--titel); }
+.gross [data-stufe='2'] .nr { left: 8px; bottom: auto; transform: none; padding: 0 8px 3px; }
+[data-stufe='2'] .beiwort { left: 50%; right: auto; transform: translateX(-50%); padding: 0 8px; background: var(--tusche); }
+.beiwort { position: absolute; left: 4px; right: 4px; top: 118px; text-align: center; font-size: 16px; font-weight: 550; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.termine { margin-top: 16px; columns: 2; column-gap: 56px; }
+.termine li { display: grid; grid-template-columns: 142px 1fr; gap: 16px; padding: 7px 0; break-inside: avoid; }
 .termine button { text-align: left; }
 
 /* Wissen */
-.wissen h1 { font-size: clamp(38px, 5.2vw, 76px); }
-.lead { font-size: 21px; max-width: 60ch; margin-top: 16px; }
-.phasen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 44px; margin-top: 52px; }
-.phasen .phasenbild { width: min(100%, 200px); height: auto; aspect-ratio: 1; }
-.phasen h2 { font-size: 27px; margin: 18px 0 6px; }
-.elemente-tafel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wissen h1 { font-size: clamp(48px, 6.6vw, 100px); }
+.lead { font-size: 24px; max-width: 56ch; margin-top: 14px; }
+.phasen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 44px; margin-top: 48px; }
+.phasen .phasenbild { width: min(100%, 220px); height: auto; aspect-ratio: 1; }
+.phasen h2 { font-size: 34px; margin: 18px 0 6px; }
+.elemente-tafel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); color: var(--knochen); --flaeche: linear-gradient(90deg, var(--feuer) 25%, var(--erde) 0 50%, var(--luft) 0 75%, var(--wasser) 0); }
 .elemente-tafel section { padding: 44px clamp(20px, 2.6vw, 44px) 52px; }
 .elemente-tafel section:first-child { padding-left: var(--rand); }
-.elemente-tafel .feuer { --grund: var(--feuer); background: var(--feuer); } .elemente-tafel .erde { --grund: var(--erde); background: var(--erde); }
-.elemente-tafel .luft { --grund: var(--luft); background: var(--luft); } .elemente-tafel .wasser { --grund: var(--wasser); background: var(--wasser); }
-.elemente-tafel section { --leise: color-mix(in oklab, var(--mond) 78%, var(--grund)); --linie: color-mix(in oklab, var(--mond) 26%, var(--grund)); }
-.elemente-tafel h2 { font-size: 60px; }
-.elemente-tafel p { margin: 14px 0 26px; }
-.elemente-tafel dl > div { position: relative; padding: 0 0 30px; text-align: center; }
-.elemente-tafel .tierkreisfigur { width: min(100%, 250px); margin: 0 auto; }
-.elemente-tafel dt { font: 500 30px/1.2 var(--titel); color: var(--mond); }
-.elemente-tafel dd { margin: 2px 0 0; color: var(--leise); }
+.elemente-tafel .feuer { background: var(--feuer); } .elemente-tafel .erde { background: var(--erde); } .elemente-tafel .luft { background: var(--luft); } .elemente-tafel .wasser { background: var(--wasser); }
+.elemente-tafel h2 { font-size: 76px; }
+.elemente-tafel p { margin: 12px 0 26px; }
+.elemente-tafel dl > div { padding: 0 0 30px; text-align: center; }
+.elemente-tafel .tierkreisfigur { width: min(100%, 260px); margin: 0 auto; }
+.elemente-tafel dt { font: 550 37px/1.1 var(--titel); }
+.elemente-tafel dd { margin: 2px 0 0; }
 .seite.spalten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 56px; padding-top: 60px; }
-.spalten h2 { font-size: 27px; margin: 30px 0 8px; } .spalten h2:first-child { margin-top: 0; }
+.spalten h2 { font-size: 34px; margin: 32px 0 8px; } .spalten h2:first-child { margin-top: 0; }
 .spalten p + p { margin-top: 12px; }
-.quellen li { padding: 5px 0; line-height: 1.4; } .quellen + p { margin-top: 16px; }
+.quellen li { padding: 5px 0; line-height: 1.35; } .quellen + p { margin-top: 16px; }
 
-footer { padding: 26px var(--rand) 34px; font-size: 15px; color: var(--leise); }
-.tagsicht + footer { background: #0c0e18; color: #a9adbd; }
+footer { padding: 26px var(--rand) 34px; font-size: 17px; }
+.tagsicht + footer { background: var(--luft); color: var(--knochen); }
 
 @media (hover: hover) and (pointer: fine) {
-  .verweis:hover, .monate h2 button:hover { text-decoration-color: currentcolor; }
-  .pfeil:hover:enabled { background: rgb(12 14 24 / 0.7); }
-  .kacheln button:hover img { transform: scale(1.02); } .pflanzentage button:hover:enabled { opacity: 1; } .pflanzentage button:hover:enabled .gegenstand,
-  .figurfeld li button:hover .gegenstand { transform: scale(1.08); }
+  .verweis:hover, .monate h2 button:hover span { text-decoration-color: currentcolor; }
+  .pfeil:hover:enabled { background: var(--ziegel); }
+  .kacheln button:hover img { transform: scale(1.02); } .pflanzentage button:hover:enabled .gegenstand,
+  .figurfeld li button:hover .gegenstand { transform: rotate(-4deg) scale(1.08); }
   .zelle button:hover .phasenbild { transform: scale(1.18); }
-  .wahlfeld li button:hover .gegenstand { transform: scale(1.12); }
+  .wahlfeld li button:hover .gegenstand { transform: rotate(-4deg) scale(1.1); }
 }
 
 /* Übergang zwischen den Zoomstufen */
@@ -317,45 +330,46 @@ footer { padding: 26px var(--rand) 34px; font-size: 15px; color: var(--leise); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
 
 @media (max-width: 1080px) {
-  .paar { grid-template-columns: 1fr; } .koerper, .pflanze { padding-inline: var(--rand); }
-  .elemente-tafel, .phasen { grid-template-columns: 1fr 1fr; }
+  .paar { grid-template-columns: 1fr; --flaeche: var(--papier); } .koerper, .pflanze { padding-inline: var(--rand); }
+  .pflanze::before { content: ''; position: absolute; inset: -13px 0 auto; height: 14px; background: var(--salbei); -webkit-mask: var(--schnitt) repeat-x; mask: var(--schnitt) repeat-x; }
+  .elemente-tafel, .phasen { grid-template-columns: 1fr 1fr; } .elemente-tafel { --flaeche: linear-gradient(90deg, var(--feuer) 50%, var(--erde) 0); }
   .elemente-tafel section:nth-child(odd) { padding-left: var(--rand); }
   .seite.spalten { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
-  .gemaelde { height: 58svh; } .brauch { padding-bottom: 48px; } .kacheln { grid-template-columns: 1fr 1fr; gap: 20px 12px; } .kacheln b { font-size: 19px; }
+  .gemaelde { height: 58svh; } .brauch { padding-bottom: 52px; } .kacheln { grid-template-columns: 1fr 1fr; gap: 22px 12px; } .kacheln b { font-size: 23px; } .kacheln span { font-size: 16px; }
   .zweiter { margin-left: 0; }
   .uhrflaeche { height: 74svh; }
-  body { font-size: 16px; }
+  body { font-size: 18px; }
   footer { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   .seite { padding-top: 84px; }
-  nav { position: fixed; inset: auto 0 0; z-index: 6; background: var(--tief); justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); transition: background-color 420ms ease; }
+  nav { position: fixed; inset: auto 0 0; z-index: 6; background: var(--tusche); color: var(--knochen); justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
   nav button { height: 48px; flex: 1; padding: 0 6px; }
   nav button::after { left: 22%; right: 22%; bottom: 8px; }
-  nav .heute { flex: 0 0 auto; padding: 0 16px; }
-  .szene { height: clamp(520px, 80svh, 760px); }
-  .szenentext { padding: 60px 14px 42px; } .datumzeile { gap: 8px; justify-content: space-between; } .datumzeile > div { text-align: center; } .datumzeile p { font-size: 16px; margin-top: 3px; } .pfeil { width: 44px; height: 44px; }
+  nav .heute, :root[data-element] nav .heute { flex: 0 0 auto; padding: 0 16px; background: var(--knochen); color: var(--tusche); }
+  .buehne { height: clamp(400px, 67svh, 680px); }
+  .szenentext { padding: 6px 14px 34px; } .datumzeile { gap: 8px; justify-content: space-between; } .datumzeile > div { text-align: center; } .datumzeile p { font-size: 19px; margin-top: 3px; } .datumzeile .ereignis { font-size: 17px; } .datumzeile h1 { font-size: 41px; } .pfeil { width: 44px; height: 44px; } .brauchknopf { margin: -6px 6px; }
   .ziehhinweis { display: none; }
-  .filterzeile { grid-template-columns: 116px 1fr; gap: 12px 16px; } .filterzeile .gegenstand { width: 116px; height: 116px; } .filterzeile > div:last-child { grid-column: 1 / 3; } .filterzeile .regel { font-size: 17px; }
+  .filterzeile { grid-template-columns: 126px 1fr; gap: 12px 16px; } .filterzeile .gegenstand { width: 126px; height: 126px; } .filterzeile > div:last-child { grid-column: 1 / 3; } .filterzeile .regel { font-size: 19px; }
   .fund, .abendzeile, .seite.spalten { grid-template-columns: minmax(0, 1fr); }
-  .fund { padding-bottom: 44px; } .reliefbild { height: 62svh; } .fundtext p { font-size: 18px; }
-  .name { font-size: 18px; } .feld li[data-stufe='1'] .name, .feld li[data-stufe='-1'] .name { font-size: 14px; }
-  .karte { right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 100px); padding: 14px 20px 20px; } .karte .gegenstand { width: 150px; height: 150px; }
-  .figurfeld { grid-template-columns: 1fr 1fr; gap: 18px 12px; } .figur { grid-column: 1 / 3; grid-row: 1; justify-self: center; height: 58svh; } .figurfeld ul { grid-row: 2; align-self: start; } .figurfeld .links { grid-column: 1; } .figurfeld .rechts { grid-column: 2; }
-  .figurfeld li button, .figurfeld .links button { flex-direction: column; text-align: center; gap: 4px; } .figurfeld .name { font-size: 17px; }
-  .abend { padding-top: 48px; } .marke-zeit b { font-size: 20px; }
-  .wahlfeld { top: 76px; left: 12px; right: 12px; padding: 20px; }
+  .fund { padding-bottom: 52px; } .reliefbild { height: 60svh; } .fundtext p { font-size: 20px; }
+  .name { font-size: 22px; } .feld li[data-stufe='1'] .name, .feld li[data-stufe='-1'] .name { font-size: 16px; } .name em { font-size: 16px; }
+  .karte { right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 100px); padding: 14px 20px 20px; } .karte .gegenstand { width: 160px; height: 160px; }
+  .figurfeld { grid-template-columns: 1fr 1fr; gap: 22px 12px; } .figur { grid-column: 1 / 3; grid-row: 1; justify-self: center; height: 64svh; } .figurfeld ul { grid-row: 2; align-self: start; } .figurfeld .links { grid-column: 1; } .figurfeld .rechts { grid-column: 2; }
+  .figurfeld li button, .figurfeld .links button { flex-direction: column; text-align: center; gap: 4px; } .figurfeld .name { font-size: 21px; }
+  .abend { padding-top: 48px; } .marke-zeit b { font-size: 26px; } .bogensonne { width: 84px; height: 84px; margin: -42px; } .bogenmond { margin: -26px; } .bogenmond .phasenbild { width: 52px !important; height: 52px !important; }
+  .wahlfeld, .monatsicht .wahlfeld { top: 76px; left: 12px; right: 12px; padding: 20px; }
   .wahlfeld:popover-open { grid-template-columns: 1fr; gap: 20px; } .wahlfeld ul { grid-template-columns: repeat(3, 1fr); }
-  .reihe { height: 72px; }
-  .monate .nr { font-size: 14px; } .monate .nr small { display: inline; font-size: 13px; margin-right: 3px; opacity: 0.8; }
-  .panoramatext { gap: 8px; justify-content: space-between; padding: 60px 14px 16px; } .panoramatext h1 { order: 1; } .panoramatext .pfeil + .pfeil, .datumzeile .pfeil + .pfeil { order: 2; margin: 0; } .datumzeile > div { order: 1; } .monatsicht .wahl .satz { font-size: 24px; }
+  .reihe { height: 74px; }
+  .monate .nr { font-size: 16px; } .monate .nr small { display: inline; font-size: 15px; margin-right: 3px; }
+  .panoramatext { gap: 8px; justify-content: space-between; padding: 18px 14px 0; } .panoramatext h1 { order: 1; } .panoramatext .pfeil + .pfeil, .datumzeile .pfeil + .pfeil { order: 2; margin: 0; } .datumzeile > div { order: 1; } .monatsicht .wahl .satz { font-size: 31px; }
   .wochentage { padding-left: 0; text-align: center; } .wochentage b { display: none; } .wochentage i { display: inline; }
-  .reihe.gross { height: 104px; --hoch: 100px; }
-  .gross .phasenbild { width: 32px; height: 32px; margin: -16px; top: calc(48% + var(--y) * 10.4px); }
-  .gross .nr { left: 5px; top: 4px; font-size: 17px; } .beiwort { display: none; }
+  .reihe.gross { height: 108px; --hoch: 104px; }
+  .gross .phasenbild { width: 38px; height: 38px; margin: -19px; top: calc(50% + var(--y) * 10.8px); }
+  .gross .nr { left: 5px; top: 3px; font-size: 21px; } .beiwort { display: none; }
   .termine { columns: 1; } .termine li { grid-template-columns: 1fr; gap: 0; }
-  .phasen { grid-template-columns: 1fr 1fr; gap: 28px 20px; } .phasen .phasenbild { width: 120px; }
-  .elemente-tafel { grid-template-columns: 1fr; } .elemente-tafel section { padding: 34px var(--rand) 38px; }
+  .phasen { grid-template-columns: 1fr 1fr; gap: 28px 20px; } .phasen .phasenbild { width: 130px; }
+  .elemente-tafel { grid-template-columns: 1fr; --flaeche: var(--feuer); } .elemente-tafel section { padding: 34px var(--rand) 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

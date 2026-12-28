@@ -1,8 +1,8 @@
 import { MOBIL, pfad } from './vorrat.ts';
 
 /**
- * Zeichnet Gemälde als Relief: eine Tiefenkarte verschiebt nahe Teile stärker als ferne (Parallaxe)
- * und liefert die Oberfläche, auf die das Mondlicht fällt.
+ * Zeichnet Drucke mit Tiefe: eine Tiefenkarte verschiebt nahe Teile stärker als ferne (Parallaxe),
+ * Goldlinien schimmern, wenn sich der Blick bewegt.
  */
 const VERTEX = `#version 300 es
 in vec2 p; uniform vec4 rahmen; uniform vec2 flaeche; uniform vec2 dreh; out vec2 v; out vec2 px;
@@ -16,7 +16,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 v; in vec2 px; out vec4 aus;
 uniform sampler2D bild, tiefe; uniform vec4 zelle, tzelle; uniform vec2 schub, korn; uniform vec3 licht, nebel, ton;
-uniform float grund, kraft, dunst, deckung, form, mitte, unten;
+uniform float grund, kraft, dunst, deckung, form, mitte, glanz;
 float T(vec2 u){ return texture(tiefe, tzelle.xy + clamp(u, .002, .998) * tzelle.zw).r; }
 void main(){
   vec2 u = v; for (int i = 0; i < 7; i++) u = mix(u, v - schub * (T(u) - mitte), .72);
@@ -26,8 +26,12 @@ void main(){
   vec2 g = vec2(T(u + vec2(e.x, 0.)) - T(u - vec2(e.x, 0.)), T(u + vec2(0., e.y)) - T(u - vec2(0., e.y)));
   vec3 n = normalize(vec3(-g * form, 1.)); vec3 l = normalize(vec3(licht.xy - px, licht.z));
   float hell = grund + kraft * max(dot(n, l), 0.);
-  vec3 f = c.rgb / c.a * hell * ton; float glanz = pow(max(dot(n, normalize(l + vec3(0., 0., 1.))), 0.), 18.); f += glanz * kraft * .10;
-  f = mix(f, nebel, dunst * pow(1. - t, 1.6)); f *= mix(1., .42 + .58 * smoothstep(1., .72, v.y), unten);
+  vec3 r = c.rgb / c.a, f = r * hell * ton;
+  // Goldfarbe schimmert wie Blattgold: ein Lichtstreif wandert mit dem Blick, das Korn glitzert
+  float gold = smoothstep(.12, .30, r.g - r.b) * smoothstep(.45, .7, r.r) * smoothstep(.0, .12, r.r - r.g) * (1. - smoothstep(.34, .46, r.r - r.g));
+  float streif = pow(max(0., sin((px.x * .8 + px.y * .55) / 210. + glanz)), 10.), kornlicht = fract(sin(dot(floor(px * 1.5), vec2(12.99, 78.23))) * 43758.5);
+  f += gold * vec3(1., .84, .5) * (streif * .42 + step(.985, kornlicht) * streif * .5);
+  f = mix(f, nebel, dunst * pow(1. - t, 1.6));
   aus = vec4(f, 1.) * c.a * deckung;
 }`;
 
@@ -41,7 +45,7 @@ export interface Quad {
   schub: [number, number];
   dreh?: [number, number];
   licht: [number, number, number];
-  grund?: number; kraft?: number; form?: number; mitte?: number; deckung?: number; dunst?: number; nebel?: [number, number, number]; ton?: [number, number, number]; unten?: number;
+  grund?: number; kraft?: number; form?: number; mitte?: number; deckung?: number; dunst?: number; nebel?: [number, number, number]; ton?: [number, number, number];
 }
 export const rgb = (h: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
 
@@ -71,7 +75,7 @@ export class Relief {
     const p = gl.createProgram()!; gl.attachShader(p, teil(gl.VERTEX_SHADER, VERTEX)); gl.attachShader(p, teil(gl.FRAGMENT_SHADER, FRAGMENT)); gl.linkProgram(p); gl.useProgram(p);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ['rahmen', 'flaeche', 'dreh', 'bild', 'tiefe', 'zelle', 'tzelle', 'schub', 'korn', 'licht', 'nebel', 'ton', 'grund', 'kraft', 'dunst', 'deckung', 'form', 'mitte', 'unten']) this.u[n] = gl.getUniformLocation(p, n);
+    for (const n of ['rahmen', 'flaeche', 'dreh', 'bild', 'tiefe', 'zelle', 'tzelle', 'schub', 'korn', 'licht', 'nebel', 'ton', 'grund', 'kraft', 'dunst', 'deckung', 'form', 'mitte', 'glanz']) this.u[n] = gl.getUniformLocation(p, n);
     gl.uniform1i(this.u.bild!, 0); gl.uniform1i(this.u.tiefe!, 1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
   private hol(name: string, farbe: boolean) {
@@ -95,7 +99,7 @@ export class Relief {
     const { gl, el, u } = this, d = Math.min(devicePixelRatio || 1, guete.max), b = el.clientWidth, h = el.clientHeight;
     if (!b || !h) return false;
     if (el.width !== Math.round(b * d) || el.height !== Math.round(h * d)) { el.width = Math.round(b * d); el.height = Math.round(h * d); }
-    gl.viewport(0, 0, el.width, el.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(u.flaeche!, b, h);
+    gl.viewport(0, 0, el.width, el.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(u.flaeche!, b, h); gl.uniform1f(u.glanz!, zeiger.x * 2.4 + zeiger.y * 1.2 + zeiger.zuletzt / 2600);
     let ganz = true;
     for (const q of quads) {
       const f = this.hol(q.bild, true), t = this.hol(q.tiefe, false);
@@ -104,7 +108,7 @@ export class Relief {
       const z = q.zelle ?? [0, 0, 1, 1], tz = q.tzelle ?? z;
       gl.uniform4f(u.rahmen!, q.x, q.y, q.w, q.h); gl.uniform4fv(u.zelle!, z); gl.uniform4fv(u.tzelle!, tz); gl.uniform2fv(u.schub!, q.schub); gl.uniform2fv(u.dreh!, q.dreh ?? [0, 0]);
       gl.uniform2f(u.korn!, 1.6 / (t.w * tz[2]), 1.6 / (t.h * tz[3])); gl.uniform3fv(u.licht!, q.licht); gl.uniform3fv(u.nebel!, q.nebel ?? [0, 0, 0]); gl.uniform3fv(u.ton!, q.ton ?? [1, 1, 1]);
-      gl.uniform1f(u.grund!, q.grund ?? 0.5); gl.uniform1f(u.kraft!, q.kraft ?? 0.7); gl.uniform1f(u.dunst!, q.dunst ?? 0); gl.uniform1f(u.deckung!, q.deckung ?? 1); gl.uniform1f(u.form!, q.form ?? 9); gl.uniform1f(u.mitte!, q.mitte ?? 0.5); gl.uniform1f(u.unten!, q.unten ?? 0);
+      gl.uniform1f(u.grund!, q.grund ?? 0.5); gl.uniform1f(u.kraft!, q.kraft ?? 0.7); gl.uniform1f(u.dunst!, q.dunst ?? 0); gl.uniform1f(u.deckung!, q.deckung ?? 1); gl.uniform1f(u.form!, q.form ?? 9); gl.uniform1f(u.mitte!, q.mitte ?? 0.5);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     return ganz;

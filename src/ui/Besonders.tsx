@@ -9,7 +9,7 @@ import type { Geh } from '../lib/weg.ts';
 
 const SEITEN = 1.5;
 
-/** Gemälde über die volle Breite, mit Tiefe und wanderndem Licht. */
+/** Druck über die volle Breite, mit Tiefe. */
 function Gemaelde({ id }: { id: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -18,7 +18,7 @@ function Gemaelde({ id }: { id: string }) {
     if (!relief) return;
     mal = (t) => {
       const b = el.clientWidth, h = el.clientHeight, w = Math.max(b * 1.08, h * 1.08 * SEITEN), hh = w / SEITEN, [x, y] = ruhig() ? [0, 0] : blickwinkel(t);
-      if (relief.zeichne([{ bild: `tage/${id}`, tiefe: `tage/tiefe-${id}`, x: (b - w) / 2, y: Math.min(0, (h - hh) * 0.72), w, h: hh, schub: [x * 0.035, y * 0.025], mitte: 0.35, licht: [b * (0.5 - x * 0.5), h * 0.1, h * 0.9], grund: 0.42, kraft: 0.54, form: 4 }])) el.dataset.bereit = 'ja';
+      if (relief.zeichne([{ bild: `tage/${id}`, tiefe: `tage/tiefe-${id}`, x: (b - w) / 2, y: Math.min(0, (h - hh) * 0.72), w, h: hh, schub: [x * 0.02, y * 0.014], mitte: 0.35, licht: [b * (0.5 - x * 0.5), h * 0.1, h * 0.9], grund: 0.95, kraft: 0.07, form: 3 }])) el.dataset.bereit = 'ja';
     };
     void relief.vorladen(`tage/${id}`, `tage/tiefe-${id}`);
     const stopp = schleife(el, mal, ruhig());
@@ -33,9 +33,9 @@ export function BesondererTag({ b, tag }: { b: Besonders; tag: Tag }) {
     <section className="besonders" id="besonders">
       <div className="gemaelde">
         <Gemaelde id={b.id} key={b.id} />
-        <div className="gemaeldetext"><h2 className="titel">{b.name}</h2><p>{zeitraum(b, MONATE)}{heute && `, heute ${heute}`}</p></div>
       </div>
       <div className="brauch">
+        <div className="brauchkopf"><h2 className="titel">{b.name}</h2><p>{zeitraum(b, MONATE)}{heute && `, heute ${heute}`}</p></div>
         <p className="brauchkurz">{b.kurz}</p>
         <div className="brauchlisten">
           {b.tun.length > 0 && <div><h3>Das gehört dazu</h3><ul>{b.tun.map((x) => <li key={x}>{x}</li>)}</ul></div>}
