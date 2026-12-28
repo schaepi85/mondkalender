@@ -68,4 +68,11 @@ describe('Datenpflege', () => {
       if (x.datum.m < t.zeit![0] || x.datum.m > t.zeit![1]) expect(tagesstufe(x, t), `${x.iso} ${id}`).toBe(0);
     }
   });
+
+  it('Brauchtage gehen vor dem Mond', () => {
+    for (const d of ['01-01', '01-06', '03-25', '03-26', '12-24', '12-31']) expect(tagesstufe(tag(`2027-${d}`), taetigkeit('waesche-waschen')!), d).toBe(-1);
+    for (const d of ['05-11', '05-15']) expect(rat(tag(`2027-${d}`), taetigkeit('fruchtgemuese')!)[0]?.grund, d).toContain('Eisheilige');
+    expect(rat(tag('2027-05-16'), taetigkeit('fruchtgemuese')!)[0]?.grund).toBeUndefined();
+    expect(rat(tag('2027-01-07'), taetigkeit('waesche-waschen')!)[0]?.grund).toBeUndefined();
+  });
 });

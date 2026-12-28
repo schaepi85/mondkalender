@@ -1,6 +1,7 @@
 import { JAHR, apsiden, mondstand, phasen, zeichenwechsel, type Apside, type Phase, type Wechsel } from './himmel.ts';
 import { TAETIGKEITEN, bewerte, type Lage, type Stufe, type Taetigkeit } from './regeln.ts';
 import { TAG, iso, mitternacht, plusTage, tageImMonat, wochentag, zuDatum, type Datum } from './zeit.ts';
+import { sperre } from './besondere.ts';
 import { feiertage } from './feiertage.ts';
 
 /** Abschnitt, in dem Zeichen und Mondrichtung gleich bleiben. */
@@ -102,7 +103,7 @@ export function spannen(tag: Tag, t: Taetigkeit): Spanne[] {
   return aus;
 }
 
-export interface Rat { t: Taetigkeit; stufe: Stufe; von?: number; bis?: number }
+export interface Rat { t: Taetigkeit; stufe: Stufe; von?: number; bis?: number; /** Brauch, der den Mond aussticht */ grund?: string }
 
 /** Wach sind die meisten zwischen 6 und 22 Uhr, kürzere Reste nachts zählen nicht. */
 const WACH_VON = 6 * 3600_000;
@@ -111,6 +112,8 @@ const MINDESTENS = 90 * 60_000;
 
 export function rat(tag: Tag, t: Taetigkeit): Rat[] {
   if (t.zeit && (tag.datum.m < t.zeit[0] || tag.datum.m > t.zeit[1])) return [];
+  const grund = sperre(tag.datum, t.id);
+  if (grund) return [{ t, stufe: -1, grund }];
   const a = tag.start + WACH_VON;
   const b = tag.start + WACH_BIS;
   const tags = spannen(tag, t)

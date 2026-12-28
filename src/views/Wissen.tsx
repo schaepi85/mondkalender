@@ -1,3 +1,4 @@
+import { BRAUCHQUELLEN } from '../../shared/besondere.ts';
 import { QUELLEN } from '../../shared/regeln.ts';
 import { ELEMENTE, ZEICHEN, type Element } from '../../shared/zeichen.ts';
 import { Phasenbild } from '../ui/Mond.tsx';
@@ -43,6 +44,12 @@ export function WissenSicht() {
           <p>Die Ratschläge sind Überlieferung. Die meisten Untersuchungen fanden keinen Einfluss des Mondes auf den Verlauf von Operationen. Nimm den Kalender als Rhythmus für Haus und Garten, nicht als Rat für die Gesundheit.</p>
           <h2>Tierkreis und Sternbild</h2>
           <p>Der Kalender rechnet wie üblich mit den zwölf gleich großen Zeichen ab dem Frühlingspunkt. Am Himmel steht der Mond meist ein Sternbild weiter westlich.</p>
+        </section>
+        <section>
+          <h2>Besondere Tage</h2>
+          <p>Rauhnächte, Eisheilige oder Walpurgisnacht kommen aus Volksglauben und Bauernjahr, nicht vom Mond. Wo ein Brauch etwas verbietet, etwa Wäsche in den Rauhnächten, steht die Tätigkeit an diesen Tagen unter „Lieber nicht“.</p>
+          <h2>Quellen der Bräuche</h2>
+          <ul className="quellen">{BRAUCHQUELLEN.map((q) => <li key={q.url}><a href={q.url} target="_blank" rel="noreferrer">{q.titel}</a></li>)}</ul>
         </section>
         <section>
           <h2>Quellen der Regeln</h2>

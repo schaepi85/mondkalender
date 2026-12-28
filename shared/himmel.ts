@@ -1,8 +1,15 @@
 import {
   Body, Observer, SearchRiseSet, SearchMoonPhase, SearchLunarApsis, NextLunarApsis, EclipticGeoMoon, GeoMoon, MoonPhase,
   Illumination, Libration, EquatorFromVector, MakeTime, SearchLocalSolarEclipse, RotateVector, Rotation_EQJ_EQD,
+  Seasons,
 } from 'astronomy-engine';
 import { TAG } from './zeit.ts';
+
+/** Beginn der vier Jahreszeiten */
+export const jahreszeiten = (j: number): { ms: number; name: string }[] => {
+  const s = Seasons(j);
+  return [[s.mar_equinox, 'Frühlingsanfang, Tag und Nacht sind fast gleich lang'], [s.jun_solstice, 'Sommersonnenwende, der längste Tag'], [s.sep_equinox, 'Herbstanfang, Tag und Nacht sind fast gleich lang'], [s.dec_solstice, 'Wintersonnenwende, die längste Nacht']].map(([t, name]) => ({ ms: (t as { date: Date }).date.getTime(), name: name as string }));
+};
 
 export const JAHR = 2027;
 

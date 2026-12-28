@@ -2,6 +2,7 @@ import { ZEICHEN } from '../../shared/zeichen.ts';
 import { TAG, WT, uhr, versatz, wochentag, zuDatum } from '../../shared/zeit.ts';
 import { deklination } from '../../shared/himmel.ts';
 import { kalender, type Tag } from '../../shared/kalender.ts';
+import { sperre } from '../../shared/besondere.ts';
 import { bewerte, type Stufe, type Taetigkeit } from '../../shared/regeln.ts';
 import { GRUND, MOND, NACHT } from './farben.ts';
 
@@ -154,7 +155,7 @@ export function zeichneReihe(c: CanvasRenderingContext2D, breite: number, hoch: 
   zeichneWelle(c, m, 1, 0.5);
   if (filter && mix > 0) {
     tage.forEach((t) => t?.lagen.forEach(({ abschnitt, lage }) => {
-      const stufe = filter.zeit && (t.datum.m < filter.zeit[0] || t.datum.m > filter.zeit[1]) ? 0 : bewerte(filter, lage);
+      const stufe = filter.zeit && (t.datum.m < filter.zeit[0] || t.datum.m > filter.zeit[1]) ? 0 : sperre(t.datum, filter.id) ? -1 : bewerte(filter, lage);
       const x0 = Math.floor(xVon(m, abschnitt.von)), x1 = Math.floor(xVon(m, abschnitt.bis));
       c.fillStyle = `rgba(${NACHT}, ${SCHLEIER[stufe] * mix})`; c.fillRect(x0, 0, x1 - x0, hoch);
       if (stufe === -1) {

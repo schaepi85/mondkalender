@@ -58,6 +58,17 @@ astronomy-engine lässt bei Mondphasen die Aberration des Sonnenlichts weg. Das 
 
 Wurzeltag, Blatttag, Blütentag und Fruchttag folgen dem Element des Zeichens (landwirt, topagrar.com „Gärtnern nach dem Mond“). Blatt gilt bei jedem Mond, Wurzeln besser bei abnehmendem, Blüten und Früchte besser bei zunehmendem. Die Pflanzenbeispiele in `shared/zeichen.ts` sind gängige Vertreter, nicht jede Quelle ordnet jede Art gleich ein. Kohl steht deshalb nicht dabei.
 
+### Besondere Tage
+
+Rauhnächte, Eisheilige, Walpurgisnacht und die übrigen Brauchtage stehen in `shared/besondere.ts`. Sie hängen nicht am Mond. Wo ein Brauch etwas ausdrücklich verbietet, geht er vor (`SPERREN`): keine Wäsche in den Rauhnächten und an Gründonnerstag und Karfreitag, keine Erdarbeit am Karfreitag, keine Tomaten und Bohnen im Freien während der Eisheiligen.
+
+Entscheidungen bei widersprüchlichen Quellen:
+
+- **Rauhnächte:** Gezeigt wird die häufigste Zählung vom 24. Dezember bis 6. Januar. Manche Gegenden beginnen am 21. Dezember. Die einzelnen Nächte sind nicht nummeriert, weil die Quellen verschieden zählen. Kräuter je Nacht und das Ritual der 13 Wünsche fehlen bewusst, dafür gibt es laut Sonntagsblatt keine alten Belege.
+- **Eisheilige:** fünf Tage, mit Hinweis auf die Unterschiede zwischen Nord und Süd und auf die geringe Trefferquote laut Deutschem Wetterdienst.
+- **Schafskälte:** 4. bis 20. Juni. **Hundstage:** 23. Juli bis 23. August. **Frauendreißiger:** 15. August bis 15. September, manche rechnen nur bis zum 12. oder 14.
+- Heilversprechen zu Kräutern und Drohungen mit Unglück oder Tod sind weggelassen.
+
 ### Gartenzeit
 
 Die Quellen nennen zu den Gartenregeln keine Jahreszeit. Damit im Dezember nicht „Rasen mähen“ erscheint, hat jede Gartentätigkeit außer Gießen und Schneiden ein Feld `zeit` mit dem ersten und letzten Monat. Das ist eine eigene Setzung nach der üblichen Gartenzeit in Mitteleuropa, keine Überlieferung. Außerhalb gibt es weder „gut“ noch „lieber nicht“.

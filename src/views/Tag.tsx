@@ -1,12 +1,15 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { ORTE, beleuchtung, sonnenfinsternis, type Ort } from '../../shared/himmel.ts';
+import { besondersAm } from '../../shared/besondere.ts';
+import { JAHR, ORTE, beleuchtung, jahreszeiten, sonnenfinsternis, type Ort } from '../../shared/himmel.ts';
 import { kalender, tagesrat, type Tag as Kalendertag } from '../../shared/kalender.ts';
 import { BAUERNREGELN, FUNDE } from '../../shared/texte.ts';
 import { ZEICHEN } from '../../shared/zeichen.ts';
 import { MONATE, WOCHENTAGE, WT, uhr, wochentag } from '../../shared/zeit.ts';
+import { ruhig } from '../lib/leinwand.ts';
 import { useNotizen } from '../lib/notizen.ts';
 import type { Geh } from '../lib/weg.ts';
+import { BesondererTag, ersterTag } from '../ui/Besonders.tsx';
 import { Himmelsbogen } from '../ui/Himmelsbogen.tsx';
 import { Himmelsuhr } from '../ui/Himmelsuhr.tsx';
 import { Koerper, Pflanze } from '../ui/Koerper.tsx';
@@ -14,6 +17,8 @@ import { Lichtbuehne } from '../ui/Lichtbuehne.tsx';
 import { Phasenbild } from '../ui/Mond.tsx';
 import { ReliefBild } from '../ui/ReliefBild.tsx';
 import { Zeitband, type BandGriff } from '../ui/Zeitband.tsx';
+
+const ZEITEN = jahreszeiten(JAHR);
 
 export function ereignisse(t: Kalendertag, ort: Ort): string[] {
   const aus: string[] = [];
@@ -23,6 +28,8 @@ export function ereignisse(t: Kalendertag, ort: Ort): string[] {
     const mehr = t.iso === '2027-01-22' ? ', der erdnächste des Jahres' : t.iso === '2027-07-18' ? ', der erdfernste des Jahres' : '';
     aus.push(`${name} um ${uhr(t.phase.ms)} Uhr${mehr}`);
   }
+  const z = ZEITEN.find((x) => x.ms >= t.start && x.ms < t.ende);
+  if (z) aus.push(`${z.name}, um ${uhr(z.ms)} Uhr`);
   if (t.iso === '2027-08-02') {
     const f = sonnenfinsternis(ort);
     aus.push(`Partielle Sonnenfinsternis von ${uhr(f.beginn)} bis ${uhr(f.ende)} Uhr, um ${uhr(f.hoehe)} Uhr sind ${Math.round(f.bedeckt * 100)} % der Sonne bedeckt. Nur mit Finsternisbrille hinsehen.`);
@@ -79,6 +86,10 @@ export function TagSicht({ tag, geh, ersetze, ort, setOrt }: { tag: number; geh:
   const band = useRef<BandGriff>(null);
   const fahre = (n: number) => band.current?.fahre(n);
   const mitte = (t.start + t.ende) / 2;
+  // Lange Zeiten wie die Hundstage zeigen ihr Bild nur am ersten Tag, danach genügt der Verweis
+  const brauch = besondersAm(kopf.datum), lang = (id: string) => ['hundstage', 'frauendreissiger', 'schafskaelte'].includes(id);
+  const gezeigt = besondersAm(t.datum).filter((b) => !lang(b.id) || ersterTag(b) === i);
+  const zeige = (b: (typeof brauch)[number]) => { if (lang(b.id) && ersterTag(b) !== schau) { setSchau(ersterTag(b)); ersetze(ersterTag(b)); } setTimeout(() => document.getElementById('besonders')?.scrollIntoView({ behavior: ruhig() ? 'auto' : 'smooth' }), 80); };
   const licht = useMemo(() => beleuchtung(mitte), [mitte]);
 
   useEffect(() => { document.documentElement.dataset.element = kz.element; }, [kz]);
@@ -105,11 +116,13 @@ export function TagSicht({ tag, geh, ersetze, ort, setOrt }: { tag: number; geh:
           <div>
             <h1 aria-live="polite">{WOCHENTAGE[wochentag(kopf.datum)]}, {kopf.datum.t}. {MONATE[kopf.datum.m - 1]}</h1>
             <p>{phase} {kz.im}</p>
-            {ereignisse(kopf, ort).filter((e) => !e.startsWith('Mond in Erd')).map((e) => <p key={e} className="ereignis">{e}</p>)}
+            {brauch.length > 0 && <p className="ereignis">{brauch.map((b) => <button key={b.id} className="brauchknopf" onClick={() => zeige(b)}>{b.name}</button>)}</p>}
+            {ereignisse(kopf, ort).filter((e) => !e.startsWith('Mond in Erd') && !brauch.some((b) => b.feiertag === e)).map((e) => <p key={e} className="ereignis">{e}</p>)}
           </div>
         </div>
       </Zeitband>
       <Tagesleiste tag={schau} fahre={fahre} />
+      {gezeigt.map((b) => <BesondererTag key={b.id} b={b} tag={t} />)}
       <Lichtbuehne raete={aussen} licht={licht} tag={i} geh={geh} />
       <Himmelsuhr ms={mitte} />
       <div className="paar">

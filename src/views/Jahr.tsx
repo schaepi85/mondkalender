@@ -3,6 +3,8 @@ import { monatsTage, type Tag } from '../../shared/kalender.ts';
 import { MONATE } from '../../shared/zeit.ts';
 import type { Geh, Weg } from '../lib/weg.ts';
 import { Filterzeile } from '../ui/Filterzeile.tsx';
+import { BESONDERE } from '../../shared/besondere.ts';
+import { Kacheln } from '../ui/Besonders.tsx';
 import { Reihe } from '../ui/Reihe.tsx';
 import { Wahl } from '../ui/Wahl.tsx';
 
@@ -30,6 +32,7 @@ export function JahrSicht({ filter, geh, ersetze }: { filter?: string; geh: Geh;
           </section>
         ))}
       </div>
+      {!filter && <><h2 className="titel">Besondere Tage</h2><Kacheln liste={BESONDERE} geh={geh} /></>}
     </main>
   );
 }

@@ -32,7 +32,8 @@ export function Karte({ id, raete, tag, geh, zu }: { id: string; raete: Rat[]; t
       <Gegenstand id={id} key={id} />
       <h3>{t.name}</h3>
       <p className="urteil">{WORT[beste?.stufe ?? 0]}{beste && zeit(beste) ? `, ${zeit(beste)}` : ''}</p>
-      <p>{beste?.stufe === -1 && t.statt ? `${t.statt}. ` : ''}{t.regel}</p>
+      {beste?.grund && <p>{beste.grund}</p>}
+      <p>{beste?.stufe === -1 && !beste.grund && t.statt ? `${t.statt}. ` : ''}{t.regel}</p>
       {t.hinweis && <p className="klein">{HINWEISE[t.hinweis]}</p>}
       {naechste.length > 0 && (
         <div className="naechstemonde" aria-label="Nächste gute Tage">

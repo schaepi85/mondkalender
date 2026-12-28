@@ -125,7 +125,7 @@ export const TAETIGKEITEN: Taetigkeit[] = [
     best: [{ el: ['wasser'] }], lassen: [{ z: ['jungfrau'] }], quellen: ['landwirt', 'papier'] },
   { id: 'blumen', name: 'Blumen und Heilkräuter säen', bereich: 'garten', zeit: [3, 9], regel: 'Lufttage, am besten bei zunehmendem Mond.',
     best: [{ mond: 'zu', el: ['luft'] }], gut: [{ el: ['luft'] }], quellen: ['landwirt', 'papier'] },
-  { id: 'fruchtgemuese', name: 'Tomaten, Bohnen, Beeren setzen', bereich: 'garten', zeit: [4, 10], regel: 'Feuertage, am besten bei zunehmendem Mond.',
+  { id: 'fruchtgemuese', name: 'Tomaten, Bohnen, Beeren setzen', bereich: 'garten', zeit: [4, 10], hinweis: 'frost', regel: 'Feuertage, am besten bei zunehmendem Mond.',
     best: [{ mond: 'zu', el: ['feuer'] }], gut: [{ el: ['feuer'] }], quellen: ['landwirt', 'freya'] },
   { id: 'umtopfen', name: 'Umtopfen und umsetzen', bereich: 'garten', zeit: [2, 10], regel: 'Bei absteigendem Mond wurzelt es sich leichter an, am besten in der Jungfrau.',
     best: [{ z: ['jungfrau'] }], gut: [{ bahn: 'ab' }], quellen: ['landwirt', 'papier', 'tips'] },
@@ -170,6 +170,7 @@ export function bewerte(t: Taetigkeit, l: Lage): Stufe {
 }
 
 export const HINWEISE: Record<string, string> = {
+  frost: 'Tomaten und Bohnen vertragen keinen Frost. Ins Freie erst nach den Eisheiligen Mitte Mai, vorher nur geschützt.',
   gesundheit: 'Reine Überlieferung. Die meisten Studien finden keinen Einfluss des Mondes auf Operationen. Medizinische Termine bitte nie wegen des Kalenders verschieben.',
   schnittverbot: 'Hecken und Gebüsch dürfen in Deutschland vom 1. März bis 30. September nicht stark zurückgeschnitten werden, schonende Formschnitte sind erlaubt.',
 };
