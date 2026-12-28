@@ -67,10 +67,10 @@ Ein anderes Jahr: `JAHR` in `shared/himmel.ts` ändern. Die festen Hinweise zu F
 
 ## Papierkalender
 
-Aus denselben Daten entstehen zwei druckfertige PDFs in A4 quer: `blaetter.pdf` mit einem Blatt je Mondzeichen (161 Seiten) und `monate.pdf` mit einem ganzseitigen Bild und einem Tagesblatt je Monat, dazu Übersichten (32 Seiten).
+Aus denselben Daten entstehen drei druckfertige PDFs in A4 quer: `blaetter.pdf` mit einem Blatt je Mondzeichen (161 Seiten) und `blaetter-schlicht.pdf` als Fassung ohne Landschaften und `monate.pdf` mit einem ganzseitigen Bild und einem Tagesblatt je Monat, dazu Übersichten (32 Seiten).
 
 ```bash
-scripts/papier/baue.sh            # beide nach papier/
+scripts/papier/baue.sh            # alle nach papier/
 scripts/papier/baue.sh monate     # nur den Monatskalender
 ```
 

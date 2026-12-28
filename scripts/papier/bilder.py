@@ -12,8 +12,7 @@ o = lies('bild/objekte')
 for i, n in enumerate(M['taetigkeiten']):
     r, c = i // 6 * 380, i % 6 * 380; f = auf_weiss(o[r:r + 380, c:c + 380], 300); jpg(f'm-{n}', f)
     g = cv2.cvtColor(f.astype(np.float32) / 255, cv2.COLOR_BGR2GRAY)[..., None]; jpg(f'x-{n}', 255 * (1 - (1 - g) * .5) * np.ones(3), 86)  # „Lieber nicht“: blasser Schwarzdruck
-t = lies('bild/tierkreis')
-for i, n in enumerate(M['zonen']): r, c = i // 4 * 640, i % 4 * 640; schreib(f'z-{n}', t[r:r + 640, c:c + 640])
+for i, n in enumerate(M['zonen']): schreib(f'z-{n}', cv2.imread(f'{W}/scripts/papier/figuren/{i}.webp', cv2.IMREAD_UNCHANGED))
 # Monde groß: wie in src/ui/Mond.tsx
 g = lies('moon/gesicht').astype(np.float32) / 255
 def mond(n, grad):

@@ -14,6 +14,8 @@ const gruppen: Tag[][] = [];
 for (const t of k.tage) { const l = gruppen.at(-1); if (l?.[0]!.zeichen === t.zeichen) l.push(t); else gruppen.push([t]); }
 
 const B = 114; // Breite des Bildfelds
+/** Zweite Fassung ohne Landschaften: das Muster des Elements läuft bis unten durch, Mond und Figur werden größer. */
+const SCHLICHT = process.argv[2] === 'schlicht';
 /** Wo im Landschaftsbild das Tier sitzt (Anteil der Breite), damit es ins Bildfeld kommt */
 const BLICK = [0.6, 0.64, 0.6, 0.57, 0.6, 0.62, 0.62, 0.7, 0.6, 0.38, 0.27, 0.6];
 const wt = (t: Tag) => WT[wochentag(t.datum)]!;
@@ -79,8 +81,8 @@ function blatt(tage: Tag[], nr: number): string {
   // Bildfeld
   const lh = 96, lb = lh / 0.36, off = Math.max(0, Math.min(lb - B, BLICK[m - 1]! * lb - B / 2)), oben = 210 - lh + 5;
   const mx = nr % 2 ? 67 : 47;
-  const links = svg(`<clipPath id="f"><rect width="${B}" height="210"/></clipPath><g clip-path="url(#f)"><image href="${bild(`muster-${s.element}.png`)}" width="297" height="210"/>${sterne(nr + 3, 4, 40, B - 8, 76, 26)}
-    ${mond(mitte.mittag.phase, mx, 68, 23)}${figur(zi, B - mx - (nr % 2 ? -1 : 1), 115, 60)}<image href="${bild(`l-${m}.png`)}" x="${-off}" y="${oben}" width="${lb}" height="${lh}"/></g>
+  const links = svg(`<clipPath id="f"><rect width="${B}" height="210"/></clipPath><g clip-path="url(#f)"><image href="${bild(`muster-${s.element}.png`)}" width="297" height="210"/>${SCHLICHT ? `${sterne(nr + 3, 4, 40, B - 8, 164, 48)}${mond(mitte.mittag.phase, B / 2 + (nr % 2 ? 7 : -7), 82, 30)}${figur(zi, B / 2 - (nr % 2 ? 4 : -4), 156, 90)}` : `${sterne(nr + 3, 4, 40, B - 8, 76, 26)}
+    ${mond(mitte.mittag.phase, mx, 68, 23)}${figur(zi, B - mx - (nr % 2 ? -1 : 1), 115, 60)}<image href="${bild(`l-${m}.png`)}" x="${-off}" y="${oben}" width="${lb}" height="${lh}"/>`}</g>
     <text x="10" y="28" font-family="G" font-weight="500" font-size="17" fill="#f4ead7">${s.name}</text><text x="10.500" y="35" font-family="A" font-weight="500" font-size="4.400" fill="#f4ead7">${[tagVon(von) && `ab ${tagVon(von)} ${uhr(von)}`, tagVon(bis) && `bis ${tagVon(bis)} ${uhr(bis)}`].filter(Boolean).join(' ')}</text>`);
   // Datum
   const zahlen = a.datum.m === z.datum.m ? (tage.length === 2 ? `${a.datum.t}.<i>/</i>${z.datum.t}.` : `${a.datum.t}.<i>bis</i>${z.datum.t}.`) : `${a.datum.t}.<i>${a.datum.m}.</i><i>${tage.length === 2 ? '/' : 'bis'}</i>${z.datum.t}.<i>${z.datum.m}.</i>`;
@@ -125,7 +127,7 @@ footer{display:grid;grid-template-columns:21mm 23mm 1fr 41mm;gap:4mm;align-items
 .eng header .zahl{font-size:50pt} .eng .stimmung{margin-top:2mm} .eng main{margin-top:2.4mm} .eng .f img{height:23mm} .eng .breit img{height:auto;width:19mm} .eng .brauch img{width:27mm} .eng .notiz i{height:5mm} .eng footer{padding-top:1mm} .eng .med{column-gap:1.2mm} .eng .gut li,.eng .nicht li{width:40.3mm}
 .notiz p{font:500 12pt/1.05 G;margin-bottom:2.5mm} .notiz i{display:block;height:6mm;border-bottom:.25mm solid #8b8591}
 .titel h1{position:absolute;left:16mm;top:44mm;font-size:74pt;color:#f4ead7;line-height:.86} .titel p{position:absolute;left:17mm;top:128mm;width:92mm;color:#f4ead7;font-size:13pt;line-height:1.35}`;
-const titel = `${svg(`<rect width="297" height="210" fill="${BLAU}"/>${sterne(9, 4, 4, 289, 170, 90)}${rad(203, 96, 82)}<image href="${bild('l-6.png')}" x="0" y="140" width="297" height="107"/>`)}<div class="titel"><h1>Mond&shy;kalender<br>${JAHR}</h1></div>`.replace('Mond&shy;kalender', 'Mond-<br>kalender');
+const titel = `${svg(`<rect width="297" height="210" fill="${BLAU}"/>${SCHLICHT ? `${sterne(9, 4, 4, 289, 202, 110)}${rad(202, 105, 86)}` : `${sterne(9, 4, 4, 289, 170, 90)}${rad(203, 96, 82)}<image href="${bild('l-6.png')}" x="0" y="140" width="297" height="107"/>`}`)}<div class="titel"><h1>Mond&shy;kalender<br>${JAHR}</h1></div>`.replace('Mond&shy;kalender', 'Mond-<br>kalender');
 const inhalt = [titel, ...gruppen.map((g, i) => blatt(g, i))];
-writeFileSync('papier/blaetter.html', seite(`Mondkalender ${JAHR}, ein Blatt je Mondzeichen`, CSS, inhalt).replace('</body>', PASSE + '</body>'));
+writeFileSync(`papier/blaetter${SCHLICHT ? '-schlicht' : ''}.html`, seite(`Mondkalender ${JAHR}, ein Blatt je Mondzeichen`, CSS, inhalt).replace('</body>', PASSE + '</body>'));
 console.log(inhalt.length, 'Seiten');
