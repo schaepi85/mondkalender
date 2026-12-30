@@ -1,4 +1,5 @@
 import { BRAUCHQUELLEN } from '../../shared/besondere.ts';
+import { NAMENSQUELLEN } from '../../shared/mondnamen.ts';
 import { QUELLEN } from '../../shared/regeln.ts';
 import { ELEMENTE, ZEICHEN, type Element } from '../../shared/zeichen.ts';
 import { Phasenbild } from '../ui/Mond.tsx';
@@ -6,8 +7,10 @@ import { Phasenbild } from '../ui/Mond.tsx';
 const PHASEN = [
   { p: 0, n: 'Neumond', t: 'Innehalten und neu beginnen.' },
   { p: 60, n: 'Zunehmend', t: 'Aufbauen: pflegen, nähren, säen, was über der Erde wächst.' },
+  { p: 90, n: 'Erstes Viertel', t: 'Dranbleiben und nachbessern.' },
   { p: 180, n: 'Vollmond', t: 'Wendepunkt. Düngen ja, schneiden lieber nicht.' },
-  { p: 294, n: 'Abnehmend', t: 'Loslassen: putzen, ausmisten, jäten, säen, was unter der Erde wächst.' },
+  { p: 236, n: 'Abnehmend', t: 'Loslassen: putzen, ausmisten, jäten, säen, was unter der Erde wächst.' },
+  { p: 270, n: 'Letztes Viertel', t: 'Zurückblicken und aussortieren.' },
 ];
 
 export function WissenSicht() {
@@ -48,8 +51,10 @@ export function WissenSicht() {
         <section>
           <h2>Besondere Tage</h2>
           <p>Rauhnächte, Eisheilige oder Walpurgisnacht kommen aus Volksglauben und Bauernjahr, nicht vom Mond. Wo ein Brauch etwas verbietet, etwa Wäsche in den Rauhnächten, steht die Tätigkeit an diesen Tagen unter „Lieber nicht“.</p>
-          <h2>Quellen der Bräuche</h2>
-          <ul className="quellen">{BRAUCHQUELLEN.map((q) => <li key={q.url}><a href={q.url} target="_blank" rel="noreferrer">{q.titel}</a></li>)}</ul>
+          <h2>Namen und Fragen</h2>
+          <p>Jeder Vollmond trägt einen alten Namen aus Wetter und Feldarbeit. Zu Neumond und Vollmond gibt es eine Frage, die du direkt im Tag beantworten kannst.</p>
+          <h2>Quellen der Bräuche und Namen</h2>
+          <ul className="quellen">{[...BRAUCHQUELLEN, ...NAMENSQUELLEN].map((q) => <li key={q.url}><a href={q.url} target="_blank" rel="noreferrer">{q.titel}</a></li>)}</ul>
         </section>
         <section>
           <h2>Quellen der Regeln</h2>

@@ -4,6 +4,7 @@ import { BESONDERE, besondersAm, heisst, zeitraum } from '../../shared/besondere
 import { JAHR, deklination, jahreszeiten, mondstand } from '../../shared/himmel.ts';
 import { kalender, monatsTage, tagesrat, tagesstufe, type Tag } from '../../shared/kalender.ts';
 import { BEREICHE, TAETIGKEITEN, type Bereich } from '../../shared/regeln.ts';
+import { VOLLMONDE } from '../../shared/mondnamen.ts';
 import { BAUERNREGELN } from '../../shared/texte.ts';
 import { ELEMENTE, ZEICHEN, type Element } from '../../shared/zeichen.ts';
 import { MONATE, TAG, WOCHENTAGE, WT, uhr, wochentag, zuDatum } from '../../shared/zeit.ts';
@@ -27,7 +28,7 @@ function bildseite(m: number): string {
   });
   const d = zuDatum(v.ms);
   return `${svg(`${da.map((f) => feld(ZEICHEN[f.z]!.element, f.a, 0, f.b - f.a + 0.2, 160)).join('')}${sterne(m * 7, 4, 6, 289, 92, 70)}${bilder.join('')}${mond(180, mx, my, r)}<image href="${bild(`l-${m}.png`)}" x="0" y="${210 - 106.5}" width="297" height="107"/>`)}
-  <div class="bildtext"><h1>${MONATE[m - 1]}</h1><p>Vollmond am ${d.t}. ${MONATE[d.m - 1]} um ${uhr(v.ms)} ${ZEICHEN[zi]!.im}</p></div>`;
+  <div class="bildtext"><h1>${MONATE[m - 1]}</h1><p>${VOLLMONDE[m - 1]!.name}, der Vollmond am ${d.t}. ${MONATE[d.m - 1]} um ${uhr(v.ms)} ${ZEICHEN[zi]!.im}</p></div>`;
 }
 
 // ---------- Tagesblatt

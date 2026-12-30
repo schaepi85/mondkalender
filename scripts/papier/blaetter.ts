@@ -4,6 +4,7 @@ import { besondersAm, heisst, zeitraum, type Besonders } from '../../shared/beso
 import { JAHR, jahreszeiten } from '../../shared/himmel.ts';
 import { kalender, tagesrat, type Tag } from '../../shared/kalender.ts';
 import { TAETIGKEITEN } from '../../shared/regeln.ts';
+import { mondfrage } from '../../shared/mondnamen.ts';
 import { BAUERNREGELN, FUNDE } from '../../shared/texte.ts';
 import { ELEMENTE, ZEICHEN, bahn } from '../../shared/zeichen.ts';
 import { MONATE, WOCHENTAGE, WT, iso, uhr, wochentag } from '../../shared/zeit.ts';
@@ -55,7 +56,7 @@ function ereignisse(tage: Tag[]): string[] {
   const aus: string[] = [], mit = (t: Tag, s: string) => aus.push(`<b>${wt(t)}</b> ${s}`);
   for (const t of tage) {
     if (t.feiertag) mit(t, t.feiertag);
-    if (t.phase) mit(t, `${phasenname[t.phase.art]} um ${uhr(t.phase.ms)}`);
+    if (t.phase) mit(t, `${phasenname[t.phase.art]} um ${uhr(t.phase.ms)}${mondfrage(t)?.name ? `, ${mondfrage(t)!.name}` : ''}`);
     const z = ZEITEN.find((x) => x.ms >= t.start && x.ms < t.ende); if (z) mit(t, `${z.name.split(',')[0]} um ${uhr(z.ms)}`);
     if (t.iso === '2027-08-02') mit(t, 'Sonnenfinsternis, teilweise, am Vormittag. Nur mit Finsternisbrille hinsehen');
     if (t.iso === '2027-03-28') mit(t, 'Sommerzeit beginnt, Uhr eine Stunde vor');
@@ -92,7 +93,7 @@ function blatt(tage: Tag[], nr: number): string {
   const med = (x: Zeile, art: string) => `<li><img src="${bild(`${art}-${x.id}.jpg`)}"><span>${x.name}${x.notiz ? `<em>${x.notiz}</em>` : ''}</span></li>`;
   const block = (t: string, c: string, l: Zeile[], art = 'm') => (l.length ? `<h2 class="${c}">${t}</h2><ul class="med ${c}" style="--n:${l.length}">${l.map((x) => med(x, art)).join('')}</ul>` : '');
   const n = zahl.get(zi) ?? 0; zahl.set(zi, n + 1);
-  const fund = FUNDE[s.id][n % 3]!, brauch = brauchVon(tage), regel = BAUERNREGELN[m - 1]![Math.floor((a.datum.t - 1) / 4) % 3];
+  const fund = FUNDE[s.id][n % 3]!, brauch = brauchVon(tage), frage = tage.map(mondfrage).find(Boolean), regel = BAUERNREGELN[m - 1]![Math.floor((a.datum.t - 1) / 4) % 3];
   const satz = bahn(zi) === 'auf' ? 'Aufsteigend, Erntezeit' : 'Absteigend, Pflanzzeit';
   return `${links}
   <div class="r">
@@ -103,7 +104,7 @@ function blatt(tage: Tag[], nr: number): string {
       <div class="f koerper"><img src="${bild(`f-${s.id}.jpg`)}"><p><b>${s.koerper}</b> sind empfindlich</p></div>
       <div class="f"><img src="${bild(`p-${s.element}.jpg`)}"><p><b>${el.tag}</b>${el.beispiele}</p></div>
       ${brauch ? `<div class="f breit brauch"><img src="${bild(`tk-${brauch.id}.jpg`)}"><p><b>${brauch.name}</b><em>${zeitraum(brauch, MONATE)}</em>${brauch.kurz}</p></div>` : `<div class="f breit"><img src="${bild(`a-${fund.bild}.jpg`)}"><p><b>${fund.name}</b>${fund.text}</p></div>`}
-      <div class="notiz"><p>${regel}</p><i></i><i></i><i></i></div>
+      <div class="notiz">${frage ? `<b>${frage.anlass}</b><p>${frage.frage}</p>` : `<p>${regel}</p>`}<i></i><i></i><i></i></div>
     </footer>
   </div>`;
 }
@@ -125,7 +126,7 @@ footer{display:grid;grid-template-columns:21mm 23mm 1fr 41mm;gap:4mm;align-items
 .f{display:flex;flex-direction:column;align-items:center;gap:1mm;font-size:8pt;line-height:1.12;text-align:center} .f b{display:block;font:550 10.5pt/1.02 G;margin-bottom:.4mm} .koerper b{font:650 8pt/1.12 A;display:inline} .f img{height:29mm;width:auto}
 .breit{flex-direction:row;text-align:left;gap:3mm;align-items:center} .breit img{height:auto;width:23mm;max-height:33mm;object-fit:contain} .breit p{font-size:8.6pt;line-height:1.18} .breit b{font-size:14pt} .brauch img{width:31mm} .brauch em{display:block;font-style:normal;font-weight:650} .brauch b{color:${ZIEGEL}}
 .eng header .zahl{font-size:50pt} .eng .stimmung{margin-top:2mm} .eng main{margin-top:2.4mm} .eng .f img{height:23mm} .eng .breit img{height:auto;width:19mm} .eng .brauch img{width:27mm} .eng .notiz i{height:5mm} .eng footer{padding-top:1mm} .eng .med{column-gap:1.2mm} .eng .gut li,.eng .nicht li{width:40.3mm}
-.notiz p{font:500 12pt/1.05 G;margin-bottom:2.5mm} .notiz i{display:block;height:6mm;border-bottom:.25mm solid #8b8591}
+.notiz b{font:700 8.5pt/1.2 A;color:${ZIEGEL}} .notiz p{font:500 12pt/1.05 G;margin-bottom:2.5mm} .notiz i{display:block;height:6mm;border-bottom:.25mm solid #8b8591}
 .titel h1{position:absolute;left:16mm;top:44mm;font-size:74pt;color:#f4ead7;line-height:.86} .titel p{position:absolute;left:17mm;top:128mm;width:92mm;color:#f4ead7;font-size:13pt;line-height:1.35}`;
 const titel = `${svg(`<rect width="297" height="210" fill="${BLAU}"/>${SCHLICHT ? `${sterne(9, 4, 4, 289, 202, 110)}${rad(202, 105, 86)}` : `${sterne(9, 4, 4, 289, 170, 90)}${rad(203, 96, 82)}<image href="${bild('l-6.png')}" x="0" y="140" width="297" height="107"/>`}`)}<div class="titel"><h1>Mond&shy;kalender<br>${JAHR}</h1></div>`.replace('Mond&shy;kalender', 'Mond-<br>kalender');
 const inhalt = [titel, ...gruppen.map((g, i) => blatt(g, i))];

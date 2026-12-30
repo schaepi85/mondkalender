@@ -16,6 +16,7 @@ Ein digitaler Mondkalender zum Anfassen, gestaltet wie ein Almanach aus farbigen
 - **Monat**: Kopfbild mit wanderndem Mond, Wochenraster mit Feiertagen und Mondterminen.
 - **Jahr**: 365 Monde auf einen Blick. „Gute Tage für …“ hebt passende Tage für 36 Tätigkeiten hervor, zum Herunterladen oder Abonnieren im eigenen Kalender.
 - **Besondere Tage**: Rauhnächte, Eisheilige, Walpurgisnacht und neun weitere mit eigenem Druck, was dazugehört, was man lässt und was dahinter steckt.
+- **Vollmondnamen und Mondfragen**: Eismond, Lenzmond, Heumond und die anderen alten Namen, dazu an jedem Neumond und Vollmond eine Frage zum Beantworten.
 - **Wissen**: Erklärung, Belege und Quellen.
 
 Die Himmelsdaten sind berechnet und gegen veröffentlichte Werte geprüft. Die Ratschläge sind Überlieferung und wissenschaftlich nicht belegt, für die Gesundheit sind sie kein Maßstab.

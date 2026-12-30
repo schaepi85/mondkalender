@@ -3,6 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { besondersAm } from '../../shared/besondere.ts';
 import { JAHR, ORTE, jahreszeiten, sonnenfinsternis, type Ort } from '../../shared/himmel.ts';
 import { kalender, tagesrat, type Tag as Kalendertag } from '../../shared/kalender.ts';
+import { mondfrage } from '../../shared/mondnamen.ts';
 import { BAUERNREGELN, FUNDE } from '../../shared/texte.ts';
 import { ZEICHEN } from '../../shared/zeichen.ts';
 import { MONATE, WOCHENTAGE, WT, uhr, wochentag } from '../../shared/zeit.ts';
@@ -25,8 +26,9 @@ export function ereignisse(t: Kalendertag, ort: Ort): string[] {
   if (t.feiertag) aus.push(t.feiertag);
   if (t.phase) {
     const name = { neu: 'Neumond', erstes: 'Erstes Viertel', voll: 'Vollmond', letztes: 'Letztes Viertel' }[t.phase.art];
-    const mehr = t.iso === '2027-01-22' ? ', der erdnächste des Jahres' : t.iso === '2027-07-18' ? ', der erdfernste des Jahres' : '';
-    aus.push(`${name} um ${uhr(t.phase.ms)} Uhr${mehr}`);
+    const mehr = t.iso === '2027-01-22' ? ', der größte des Jahres (Supermond)' : t.iso === '2027-07-18' ? ', der kleinste des Jahres' : '';
+    const alt = mondfrage(t)?.name;
+    aus.push(`${alt ? `${alt}, ` : ''}${name} um ${uhr(t.phase.ms)} Uhr${mehr}`);
   }
   const z = ZEITEN.find((x) => x.ms >= t.start && x.ms < t.ende);
   if (z) aus.push(`${z.name}, um ${uhr(z.ms)} Uhr`);
@@ -42,11 +44,12 @@ export function ereignisse(t: Kalendertag, ort: Ort): string[] {
 }
 
 function Notiz({ tag }: { tag: Kalendertag }) {
-  const { alle, setze, stand } = useNotizen();
+  const { alle, setze, stand } = useNotizen(), f = mondfrage(tag);
   return (
     <div className="notiz">
-      <label htmlFor="notiz">Notiz</label>
-      <textarea id="notiz" rows={5} maxLength={4000} placeholder="Was war heute?" value={alle[tag.iso] ?? ''} onChange={(e) => setze(tag.iso, e.target.value)} />
+      <label htmlFor="notiz">{f ? f.anlass : 'Notiz'}</label>
+      {f && <p className="frage" id="frage">{f.frage}</p>}
+      <textarea id="notiz" rows={5} maxLength={4000} placeholder={f ? 'Deine Antwort' : 'Was war heute?'} aria-describedby={f ? 'frage' : undefined} value={alle[tag.iso] ?? ''} onChange={(e) => setze(tag.iso, e.target.value)} />
       <p role="status">{{ ruhe: '', schreibt: 'Speichert …', gespeichert: 'Gespeichert', browser: 'In diesem Browser gespeichert', fehler: 'Nicht gespeichert. Läuft der Server noch?' }[stand]}</p>
     </div>
   );
@@ -117,6 +120,7 @@ export function TagSicht({ tag, geh, ersetze, ort, setOrt }: { tag: number; geh:
             <p>{phase} {kz.im}</p>
             {brauch.length > 0 && <p className="ereignis">{brauch.map((b) => <button key={b.id} className="brauchknopf" onClick={() => zeige(b)}>{b.name}</button>)}</p>}
             {ereignisse(kopf, ort).filter((e) => !e.startsWith('Mond in Erd') && !brauch.some((b) => b.feiertag === e)).map((e) => <p key={e} className="ereignis">{e}</p>)}
+            {mondfrage(kopf) && <p className="ereignis"><button className="brauchknopf" onClick={() => document.querySelector('.notiz')?.scrollIntoView({ behavior: ruhig() ? 'auto' : 'smooth', block: 'center' })}>{mondfrage(kopf)!.art === 'neu' ? 'Frage zum Neumond' : 'Frage zum Vollmond'}</button></p>}
           </div>
         </div>
       </Zeitband>
@@ -139,7 +143,7 @@ export function TagSicht({ tag, geh, ersetze, ort, setOrt }: { tag: number; geh:
         </div>
         <Himmelsbogen tag={t} ort={ort} />
         <div className="abendzeile">
-          <div><h2 className="titel">Bauernregel</h2><blockquote>{BAUERNREGELN[t.datum.m - 1]![Math.floor((t.datum.t - 1) / 4) % 3]}</blockquote></div>
+          <div>{mondfrage(t)?.name && <div className="mondname"><h2 className="titel">{mondfrage(t)!.name}</h2><p>{mondfrage(t)!.satz}</p></div>}<h2 className="titel">Bauernregel</h2><blockquote>{BAUERNREGELN[t.datum.m - 1]![Math.floor((t.datum.t - 1) / 4) % 3]}</blockquote></div>
           <Notiz tag={t} />
         </div>
       </section>
