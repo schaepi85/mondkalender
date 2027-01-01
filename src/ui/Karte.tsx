@@ -2,12 +2,12 @@ import { CalendarRange, X } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { kalender, tagesstufe, type Rat } from '../../shared/kalender.ts';
 import { HINWEISE, taetigkeit } from '../../shared/regeln.ts';
-import { WT, uhr, wochentag } from '../../shared/zeit.ts';
+import { WT, wochentag } from '../../shared/zeit.ts';
 import type { Geh } from '../lib/weg.ts';
 import { Gegenstand } from './Gegenstand.tsx';
 import { Phasenbild } from './Mond.tsx';
 
-export const zeit = (r: Rat) => (r.von && r.bis ? `${uhr(r.von)} bis ${uhr(r.bis)}` : r.von ? `ab ${uhr(r.von)}` : r.bis ? `bis ${uhr(r.bis)}` : '');
+export const zeit = (r: Rat) => r.teil ?? '';
 export const WORT = { 2: 'Heute besonders gut', 1: 'Heute gut', 0: 'Heute neutral', [-1]: 'Heute lieber nicht' } as const;
 
 /** Der Text zu einem Gegenstand, erst auf Antippen. */

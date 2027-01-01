@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { BESONDERE, besondersAm, heisst, zeitraum } from '../../shared/besondere.ts';
 import { JAHR, deklination, jahreszeiten, mondstand } from '../../shared/himmel.ts';
-import { kalender, monatsTage, tagesrat, tagesstufe, type Tag } from '../../shared/kalender.ts';
+import { kalender, mittagswechsel, monatsTage, tagesrat, tagesstufe, type Tag } from '../../shared/kalender.ts';
 import { BEREICHE, TAETIGKEITEN, type Bereich } from '../../shared/regeln.ts';
 import { VOLLMONDE } from '../../shared/mondnamen.ts';
 import { BAUERNREGELN } from '../../shared/texte.ts';
@@ -39,18 +39,20 @@ const KURZ: Record<string, string> = {
 };
 const CB = 279 / 7;
 function zelle(t: Tag): string {
-  const r = tagesrat(t), zeit = (x: { von?: number; bis?: number }) => (x.von && x.bis ? `${uhr(x.von)}–${uhr(x.bis)}` : x.von ? `ab ${uhr(x.von)}` : x.bis ? `bis ${uhr(x.bis)}` : '');
-  /** Nach Uhrzeit bündeln: erst was den ganzen Tag gilt, dann „bis 12:16“, dann „ab 12:16“ */
-  const gruppen = (l: typeof r) => { const g = new Map<string, typeof r>(); for (const x of l) g.set(zeit(x), [...(g.get(zeit(x)) ?? []), x]); const rang = (z: string) => (z === '' ? 0 : z.startsWith('bis') ? 1 : z.startsWith('ab') ? 3 : 2); return [...g].sort((a, b) => rang(a[0]) - rang(b[0])); };
+  const r = tagesrat(t), zeit = (x: (typeof r)[number]) => x.teil ?? '';
+  /** Erst was den ganzen Tag gilt, dann „vormittags“, dann „nachmittags“ */
+  const gruppen = (l: typeof r) => { const g = new Map<string, typeof r>(); for (const x of l) g.set(zeit(x), [...(g.get(zeit(x)) ?? []), x]); const rang = (z: string) => ['', 'vormittags', 'nachmittags'].indexOf(z); return [...g].sort((a, b) => rang(a[0]) - rang(b[0])); };
   const best = gruppen(r.filter((x) => x.stufe === 2)).map(([z, l]) => `<ul>${z ? `<li class="um">${z}</li>` : ''}${l.map((x) => `<li><img src="${bild(`m-${x.t.id}.jpg`)}"><span>${KURZ[x.t.id]}</span></li>`).join('')}</ul>`).join('');
   const nicht = gruppen(r.filter((x) => x.stufe === -1)).map(([z, l]) => `${z ? `${z} ` : ''}${[...new Set(l.map((x) => (x.t.id === 'lueften' ? 'langes Lüften' : KURZ[x.t.id])))].join(', ')}`);
   const w: string[] = []; if (t.feiertag) w.push(t.feiertag);
   for (const b of besondersAm(t.datum)) { const n = heisst(b, t.datum), erster = b.von.t === t.datum.t && b.von.m === t.datum.m; if (b.feiertag !== t.feiertag && (n || erster)) w.push(n && (b.id === 'eisheilige' || b.id === 'karwoche') ? n : b.name); }
-  if (t.phase && t.phase.art !== 'erstes' && t.phase.art !== 'letztes') w.push(`${NAME[t.phase.art]} ${uhr(t.phase.ms)}`);
+  if (t.phase && t.phase.art !== 'erstes' && t.phase.art !== 'letztes') w.push(NAME[t.phase.art]);
   const z = ZEITEN.find((x) => x.ms >= t.start && x.ms < t.ende); if (z) w.push(z.name.split(',')[0]!);
   if (t.iso === '2027-08-02') w.push('Sonnenfinsternis'); if (t.iso === '2027-03-28') w.push('Uhr vor'); if (t.iso === '2027-10-31') w.push('Uhr zurück');
-  const wechsel = t.wechsel.map((x) => `${ZEICHEN[x.zeichen]!.name} ab ${uhr(x.ms)}`), erster = t.datum.t === 1 || wochentag(t.datum) === 0;
-  const zeichen = [...(erster ? [ZEICHEN[t.lagen[0]!.abschnitt.zeichen]!.name] : []), ...wechsel].join(', ');
+  // Ein Zeichen je Tag. Nur wenn der Mond mitten am Tag wechselt, steht „nachmittags“ dabei
+  const gestern = k.tage[k.index.get(t.iso)! - 1], halb = mittagswechsel(t), alt = gestern && (mittagswechsel(gestern)?.zeichen ?? gestern.zeichen), erster = t.datum.t === 1 || wochentag(t.datum) === 0;
+  const morgens = halb ? t.lagen[0]!.abschnitt.zeichen : t.zeichen;
+  const zeichen = [...(erster || morgens !== alt ? [ZEICHEN[morgens]!.name] : []), ...(halb ? [`nachmittags ${ZEICHEN[halb.zeichen]!.name}`] : [])].join(', ');
   return `<div class="z${wochentag(t.datum) === 6 ? ' so' : ''}"><b class="nr">${t.datum.t}</b><div class="in"><div class="passt">${zeichen ? `<p class="zeichen">${zeichen}</p>` : ''}${w.length ? `<p class="fest">${w.join(', ')}</p>` : ''}${best}${nicht.length ? `<p class="nein"><b>Nicht</b> ${nicht.join('; ')}</p>` : ''}</div></div></div>`;
 }
 function tagesblatt(m: number): string {
@@ -87,7 +89,7 @@ const spannen = (l: number[]) => { const a: string[] = []; for (let i = 0; i < l
 function guteTage(b: Bereich): string {
   const alle = TAETIGKEITEN.filter((t) => t.bereich === b);
   const zeilen = alle.map((t) => { const hoch = k.tage.some((x) => tagesstufe(x, t) === 2) ? 2 : 1; return `<tr><th><img src="${bild(`m-${t.id}.jpg`)}"><span>${t.name}</span></th>${Array.from({ length: 12 }, (_, i) => `<td>${spannen(monatsTage(i + 1).filter((x) => tagesstufe(x, t) === hoch).map((x) => x.datum.t))}</td>`).join('')}</tr>`; });
-  return `<div class="blatt tafel"><header><h1>Gute Tage: ${BEREICHE[b]}</h1><p>Die jeweils besten Tage. Manche gelten nur für einen Teil des Tages, die Uhrzeit steht dann im Monatsblatt.</p></header><table style="--n:${alle.length}"><thead><tr><th></th>${MONATE.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${zeilen.join('')}</tbody></table></div>`;
+  return `<div class="blatt tafel"><header><h1>Gute Tage: ${BEREICHE[b]}</h1><p>Die jeweils besten Tage. Passt ein Tag nur vormittags oder nachmittags, steht das im Monatsblatt.</p></header><table style="--n:${alle.length}"><thead><tr><th></th>${MONATE.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${zeilen.join('')}</tbody></table></div>`;
 }
 const braeuche = (l: typeof BESONDERE) => `<div class="blatt"><header><h1>Besondere Tage</h1></header><ul class="brauch">${l.map((b) => `<li><img src="${bild(`tk-${b.id}.jpg`)}"><h2>${b.name}</h2><b>${zeitraum(b, MONATE)}</b><p>${b.kurz}${b.tun.length ? ` <i>Das gehört dazu:</i> ${b.tun.join('. ')}.` : ''}${b.lassen.length ? ` <i>Das lässt man:</i> ${b.lassen.join('. ')}.` : ''}</p></li>`).join('')}</ul></div>`;
 const kunde = () => `<div class="kunde">${(['feuer', 'erde', 'luft', 'wasser'] as Element[]).map((e) => { const el = ELEMENTE[e]; return `<section style="background-image:url(${bild(`muster-${e}.png`)})"><h2>${el.name}</h2><p>${el.tag} und ${el.qualitaet}. Gut für ${el.beispiele}.</p>${ZEICHEN.filter((z) => z.element === e).map((z) => `<figure><img src="${bild(`z-${z.id}.png`)}"><figcaption><b>${z.name}</b>${z.koerper}</figcaption></figure>`).join('')}</section>`; }).join('')}

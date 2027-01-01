@@ -331,6 +331,13 @@ footer { padding: 26px var(--rand) 34px; font-size: 17px; }
 ::view-transition-group(mond) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
 
+/* Zwischen Telefon und großem Bildschirm rücken Figur und Medaillons zusammen, damit die Namen Platz haben */
+@media (min-width: 721px) and (max-width: 1480px) {
+  .figurfeld { container-type: inline-size; }
+  .figurfeld .figur { height: auto; width: min(34cqw, 300px); } .figurfeld { gap: 8px; } .figurfeld li button { gap: 8px; }
+  .figurfeld .gegenstand { width: clamp(56px, 10cqw, 92px); height: clamp(56px, 10cqw, 92px); } .figurfeld li[data-stufe='2'] .gegenstand { width: clamp(72px, 13cqw, 120px); height: clamp(72px, 13cqw, 120px); }
+  .figurfeld .name { font-size: clamp(18px, 2.4cqw, 22px); } .figurfeld li[data-stufe='1'] .name, .figurfeld li[data-stufe='-1'] .name { font-size: clamp(15px, 2cqw, 18px); }
+}
 @media (max-width: 1080px) {
   .paar { grid-template-columns: 1fr; --flaeche: var(--papier); } .koerper, .pflanze { padding-inline: var(--rand); }
   .pflanze::before { content: ''; position: absolute; inset: -13px 0 auto; height: 14px; background: var(--salbei); -webkit-mask: var(--schnitt) repeat-x; mask: var(--schnitt) repeat-x; }

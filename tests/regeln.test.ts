@@ -41,10 +41,13 @@ describe('Regelwerk gegen veröffentlichte Kalender für 2027', () => {
     const t = taetigkeit('haare-schneiden')!;
     for (const d of ['02-20', '02-21', '03-20', '03-21', '04-16', '04-17', '05-13', '05-14', '06-09', '06-10', '06-11']) expect(tagesstufe(tag(`2027-${d}`), t), d).toBe(2);
   });
-  it('nennt am Tag eines Zeichenwechsels die Uhrzeit', () => {
-    const r = rat(tag('2027-01-22'), taetigkeit('haare-schneiden')!);
-    expect(r.map((x) => x.stufe)).toEqual([-1, 2]);
-    expect(r[1]!.von).toBeDefined();
+  it('gibt je Tätigkeit und Tag höchstens ein Urteil, geteilte Tage nur bei einem Wechsel am Mittag', () => {
+    const geteilt = new Set<string>();
+    for (const x of kalender().tage) for (const t of TAETIGKEITEN) {
+      const r = rat(x, t); expect(r.length).toBeLessThanOrEqual(1);
+      if (r[0]?.teil) { expect(r[0].stufe).toBe(2); geteilt.add(x.iso); }
+    }
+    expect(geteilt.size).toBeGreaterThan(10); expect(geteilt.size).toBeLessThan(35);
   });
 });
 

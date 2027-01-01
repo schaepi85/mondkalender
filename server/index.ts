@@ -46,7 +46,7 @@ app.get<{ Params: { tag: string } }>('/api/tag/:tag', async (anfrage, antwort) =
   return {
     tag: t.iso, zeichen: ZEICHEN[t.zeichen]!.name, zunehmend: t.zunehmend, phase: t.phase && { art: t.phase.art, um: zeit(t.phase.ms) }, feiertag: t.feiertag,
     wechsel: t.wechsel.map((w) => ({ um: zeit(w.ms), nach: ZEICHEN[w.zeichen]!.name })),
-    rat: tagesrat(t).map((r) => ({ id: r.t.id, name: r.t.name, stufe: r.stufe, ab: zeit(r.von), bis: zeit(r.bis) })),
+    rat: tagesrat(t).map((r) => ({ id: r.t.id, name: r.t.name, stufe: r.stufe, teil: r.teil })),
   };
 });
 /** Abonnierbar in Apple-, Google- und Outlook-Kalendern: /api/kalender/haare-schneiden.ics */

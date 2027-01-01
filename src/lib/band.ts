@@ -1,5 +1,5 @@
 import { ZEICHEN, type Element } from '../../shared/zeichen.ts';
-import { TAG, WT, uhr, versatz, wochentag, zuDatum } from '../../shared/zeit.ts';
+import { TAG, WT, tageszeit, versatz, wochentag, zuDatum } from '../../shared/zeit.ts';
 import { deklination } from '../../shared/himmel.ts';
 import { kalender, type Tag } from '../../shared/kalender.ts';
 import { sperre } from '../../shared/besondere.ts';
@@ -105,7 +105,7 @@ export function zeichneHimmel(c: CanvasRenderingContext2D, breite: number, hoch:
     c.fillText(name, x, y);
     c.font = `500 ${klein ? 16 : 19}px "Alegreya Variable", serif`;
     const beginn = zuDatum(f.von);
-    c.fillText(`ab ${WT[wochentag(beginn)]} ${uhr(f.von)}`, x + 2, y + (klein ? 20 : 27)); c.restore();
+    c.fillText(`ab ${WT[wochentag(beginn)]} ${tageszeit(f.von)}`, x + 2, y + (klein ? 20 : 27)); c.restore();
   }
 
   zeichneWelle(c, m, 2, 0.95);

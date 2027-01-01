@@ -39,7 +39,7 @@ export function WissenSicht() {
           <p>Unabhängig von der Phase wandert der Mond jeden Monat einmal hoch und einmal tief über den Himmel. Das ist die helle Linie im Band, gezeichnet aus seiner wirklichen Höhe über dem Himmelsäquator.</p>
           <p>Von Steinbock bis Zwillinge steigt er: Erntezeit, die Säfte ziehen nach oben. Von Krebs bis Schütze sinkt er: Pflanzzeit, alles wurzelt leichter an.</p>
           <h2>Wechsel mitten am Tag</h2>
-          <p>Der Mond bleibt gut zwei Tage in einem Zeichen und wechselt zu jeder Uhrzeit. Steht hinter einer Tätigkeit „ab 9:45“, gilt sie erst ab dann. Was weniger als anderthalb wache Stunden gilt, lassen wir weg.</p>
+          <p>Der Mond bleibt gut zwei Tage in einem Zeichen und wechselt zu jeder Uhrzeit. Auf die Minute plant aber niemand, deshalb zählt, was zwischen 8 und 20 Uhr die meiste Zeit gilt. Nur wenn der Wechsel mitten in den Tag fällt, steht „vormittags“ oder „nachmittags“ dabei.</p>
         </section>
         <section>
           <h2>Was davon belegt ist</h2>

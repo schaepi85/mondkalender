@@ -50,3 +50,6 @@ export const uhr = (ms: number): string => {
   return `${d.getUTCHours()}:${zwei(d.getUTCMinutes())}`;
 };
 export const kurz = (d: Datum) => `${WT[wochentag(d)]}, ${d.t}. ${MONATE[d.m - 1]}`;
+
+/** Uhrzeit in Worten, für alles, was niemand auf die Minute plant */
+export const tageszeit = (ms: number): string => { const h = Number(uhr(ms).split(':')[0]); return h < 10 ? 'früh' : h < 12 ? 'Vormittag' : h < 14 ? 'Mittag' : h < 17 ? 'Nachmittag' : 'Abend'; };

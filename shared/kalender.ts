@@ -4,6 +4,11 @@ import { TAG, iso, mitternacht, plusTage, tageImMonat, wochentag, zuDatum, type 
 import { sperre } from './besondere.ts';
 import { feiertage } from './feiertage.ts';
 
+const STUNDE = 3600_000, TAG_VON = 8 * STUNDE, TAG_BIS = 20 * STUNDE;
+const GANZ = 2 / 3 - 1e-9, HALB = 1 / 3;
+/** Wie viel einer Spanne zwischen 8 und 20 Uhr liegt */
+const wach = (start: number, von: number, bis: number) => Math.max(0, Math.min(bis, start + TAG_BIS) - Math.max(von, start + TAG_VON));
+
 /** Abschnitt, in dem Zeichen und Mondrichtung gleich bleiben. */
 export interface Abschnitt { von: number; bis: number; zeichen: number; zunehmend: boolean }
 
@@ -16,7 +21,7 @@ export interface Tag {
   start: number;
   ende: number;
   abschnitte: Abschnitt[];
-  /** Zeichen, das am Tag am längsten gilt */
+  /** Zeichen, das zwischen 8 und 20 Uhr am längsten gilt */
   zeichen: number;
   zunehmend: boolean;
   wechsel: Wechsel[];
@@ -69,7 +74,7 @@ export function kalender(): Kalender {
     const vollNaechste = p.find((x) => x.art === 'voll' && x.ms >= ende);
     const vorVollmond = phase?.art !== 'voll' && !!vollNaechste && vollNaechste.ms - ende < 2 * TAG;
     const dauer = new Map<number, number>();
-    teile.forEach((x) => dauer.set(x.zeichen, (dauer.get(x.zeichen) ?? 0) + x.bis - x.von));
+    teile.forEach((x) => dauer.set(x.zeichen, (dauer.get(x.zeichen) ?? 0) + wach(start, x.von, x.bis)));
     const zeichen = [...dauer].sort((x, y) => y[1] - x[1])[0]![0];
     const mitte = mondstand((start + ende) / 2);
     const freitag = wochentag(d) === 4;
@@ -103,45 +108,31 @@ export function spannen(tag: Tag, t: Taetigkeit): Spanne[] {
   return aus;
 }
 
-export interface Rat { t: Taetigkeit; stufe: Stufe; von?: number; bis?: number; /** Brauch, der den Mond aussticht */ grund?: string }
+/** So genau lässt sich ein Tag planen: ganz, vormittags oder nachmittags. */
+export type Teil = 'vormittags' | 'nachmittags';
+export interface Rat { t: Taetigkeit; stufe: Stufe; /** fehlt, wenn es für den ganzen Tag gilt */ teil?: Teil; /** Brauch, der den Mond aussticht */ grund?: string }
 
-/** Wach sind die meisten zwischen 6 und 22 Uhr, kürzere Reste nachts zählen nicht. */
-const WACH_VON = 6 * 3600_000;
-const WACH_BIS = 22 * 3600_000;
-const MINDESTENS = 90 * 60_000;
-
+/** Ein Urteil je Tätigkeit und Tag. Es zählt die Zeit von 8 bis 20 Uhr: Was zwei Drittel davon gilt, gilt für den Tag.
+ *  Besonders Gutes, das wegen eines Zeichenwechsels am Mittag nur rund den halben Tag passt, steht mit „vormittags“ oder „nachmittags“ da. Alles Kürzere fällt weg. */
 export function rat(tag: Tag, t: Taetigkeit): Rat[] {
   if (t.zeit && (tag.datum.m < t.zeit[0] || tag.datum.m > t.zeit[1])) return [];
   const grund = sperre(tag.datum, t.id);
   if (grund) return [{ t, stufe: -1, grund }];
-  const a = tag.start + WACH_VON;
-  const b = tag.start + WACH_BIS;
-  const tags = spannen(tag, t)
-    .map((s) => ({ ...s, wach: Math.min(s.bis, b) - Math.max(s.von, a) }))
-    .filter((s) => s.wach >= MINDESTENS);
-  return tags
-    .filter((s) => s.stufe !== 0)
-    .map((s) => ({
-      t, stufe: s.stufe,
-      von: s.von > a ? s.von : undefined,
-      bis: s.bis < b ? s.bis : undefined,
-    }));
+  const s = spannen(tag, t);
+  const anteil = (passt: (x: Stufe) => boolean) => s.reduce((n, x) => n + (passt(x.stufe) ? wach(tag.start, x.von, x.bis) : 0), 0) / (TAG_BIS - TAG_VON);
+  const best = anteil((x) => x === 2);
+  if (best >= GANZ) return [{ t, stufe: 2 }];
+  if (best >= HALB && mittagswechsel(tag)) return [{ t, stufe: 2, teil: s.some((x) => x.stufe === 2 && x.von <= tag.start + TAG_VON) ? 'vormittags' : 'nachmittags' }];
+  if (anteil((x) => x > 0) >= GANZ) return [{ t, stufe: 1 }];
+  if (anteil((x) => x === -1) >= GANZ) return [{ t, stufe: -1 }];
+  return [];
 }
 
-/** Gilt eine Tätigkeit teils als „besonders gut“, teils als „gut“, bleibt nur der bessere Teil stehen. */
-export const tagesrat = (tag: Tag): Rat[] => TAETIGKEITEN.flatMap((t) => {
-  const r = rat(tag, t);
-  return r.some((x) => x.stufe === 2) ? r.filter((x) => x.stufe !== 1) : r;
-});
+export const tagesrat = (tag: Tag): Rat[] => TAETIGKEITEN.flatMap((t) => rat(tag, t));
+export const tagesstufe = (tag: Tag, t: Taetigkeit): Stufe => rat(tag, t)[0]?.stufe ?? 0;
 
-/** Beste Stufe, die am Tag mindestens 90 wache Minuten gilt. */
-export function tagesstufe(tag: Tag, t: Taetigkeit): Stufe {
-  const r = rat(tag, t).map((x) => x.stufe);
-  if (r.includes(2)) return 2;
-  if (r.includes(1)) return 1;
-  if (r.includes(-1)) return -1;
-  return 0;
-}
+/** Wechselt der Mond mitten am Tag das Zeichen, zwischen 12 und 16 Uhr, zerfällt der Tag in zwei Hälften. */
+export const mittagswechsel = (tag: Tag): Wechsel | undefined => tag.wechsel.find((w) => w.ms > tag.start + 12 * STUNDE && w.ms < tag.start + 16 * STUNDE);
 
 export function heuteIndex(jetzt = Date.now()): number | undefined {
   return kalender().index.get(iso(zuDatum(jetzt)));

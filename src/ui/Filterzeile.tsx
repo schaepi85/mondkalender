@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { heuteIndex, kalender, rat, tagesstufe } from '../../shared/kalender.ts';
 import { HINWEISE, taetigkeit } from '../../shared/regeln.ts';
 import { alsIcs } from '../../shared/ics.ts';
-import { MONATE, kurz, uhr } from '../../shared/zeit.ts';
+import { MONATE, kurz } from '../../shared/zeit.ts';
 import type { Geh } from '../lib/weg.ts';
 import { Gegenstand } from '../ui/Gegenstand.tsx';
 
@@ -42,7 +42,7 @@ export function Filterzeile({ id, geh }: { id: string; geh: Geh }) {
           {t.lassen && <span><i className="muster s-1" />{t.statt ? 'nur kurz' : 'lieber nicht'}</span>}
         </p>
         <p className="naechste">Als Nächstes:{' '}
-          {naechste.map(({ i, x, r }) => <button key={i} className="verweis" onClick={() => geh({ sicht: 'tag', tag: i })}>{kurz(x.datum)}{r.von ? ` ab ${uhr(r.von)}` : r.bis ? ` bis ${uhr(r.bis)}` : ''}</button>)}
+          {naechste.map(({ i, x, r }) => <button key={i} className="verweis" onClick={() => geh({ sicht: 'tag', tag: i })}>{kurz(x.datum)}{r.teil && ` ${r.teil}`}</button>)}
         </p>
         {!VORSCHAU && <button className="knopf" onClick={lade}><CalendarPlus aria-hidden="true" />Als Kalenderdatei laden</button>}
         {ABO && <a className="knopf zweiter" href={new URL(`kalender/${t.id}.ics`, location.href).href.replace(/^https:/, 'webcal:')}><CalendarSync aria-hidden="true" />Im Kalender abonnieren</a>}

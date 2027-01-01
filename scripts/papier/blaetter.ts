@@ -7,7 +7,7 @@ import { TAETIGKEITEN } from '../../shared/regeln.ts';
 import { mondfrage } from '../../shared/mondnamen.ts';
 import { BAUERNREGELN, FUNDE } from '../../shared/texte.ts';
 import { ELEMENTE, ZEICHEN, bahn } from '../../shared/zeichen.ts';
-import { MONATE, WOCHENTAGE, WT, iso, uhr, wochentag } from '../../shared/zeit.ts';
+import { MONATE, WOCHENTAGE, WT, iso, tageszeit, uhr, wochentag } from '../../shared/zeit.ts';
 import { BLAU, ZIEGEL, bild, figur, mond, rad, seite, sterne, svg } from './gemeinsam.ts';
 
 const k = kalender(), ZEITEN = jahreszeiten(JAHR);
@@ -22,24 +22,21 @@ const BLICK = [0.6, 0.64, 0.6, 0.57, 0.6, 0.62, 0.62, 0.7, 0.6, 0.38, 0.27, 0.6]
 const wt = (t: Tag) => WT[wochentag(t.datum)]!;
 
 interface Zeile { id: string; name: string; notiz: string }
-/** Fasst die Tage eines Blatts je Tätigkeit zusammen. Abweichungen stehen als „nur Di“ oder „ab Di 9:45“ dabei. */
+/** Fasst die Tage eines Blatts je Tätigkeit zusammen. Abweichungen stehen als „nur Di“ oder „ab Mi“ dabei. */
 function sammle(tage: Tag[]) {
   const best: Zeile[] = [], gut: Zeile[] = [], nicht: Zeile[] = [], rate = tage.map(tagesrat);
   for (const t of TAETIGKEITEN) {
     const zeile = (stufe: number): Zeile | undefined => {
-      const r = rate.map((x) => x.filter((y) => y.t.id === t.id && y.stufe === stufe)), da = tage.filter((_, i) => r[i]!.length);
-      if (!da.length) return undefined;
-      const teil = (i: number) => { const x = r[i]![0]!, w = wt(tage[i]!); return x.von && x.bis ? `${w} ${uhr(x.von)}–${uhr(x.bis)}` : x.von ? `${w} ab ${uhr(x.von)}` : x.bis ? `${w} bis ${uhr(x.bis)}` : w; };
-      const voll = (i: number) => r[i]!.length > 0 && !r[i]![0]!.von && !r[i]![0]!.bis;
+      const r = rate.map((x) => x.filter((y) => y.t.id === t.id && y.stufe === stufe)), da = r.some((x) => x.length);
+      if (!da) return undefined;
+      const voll = (i: number) => r[i]!.length > 0 && !r[i]![0]!.teil, wann = (i: number) => `${wt(tage[i]!)}${r[i]![0]!.teil ? ` ${r[i]![0]!.teil}` : ''}`;
+      const n = tage.map((_, i) => i).filter((i) => r[i]!.length), erster = n[0]!, letzter = n.at(-1)!;
       let notiz = '';
       if (!tage.every((_, i) => voll(i))) {
-        const n = tage.map((_, i) => i).filter((i) => r[i]!.length);
-        // Randtage, die nur wegen des Zeichenwechsels kürzer sind, klingen kürzer: „ab Di 9:45“
-        const erster = n[0]!, letzter = n.at(-1)!, a = r[erster]![0]!, z = r[letzter]![0]!;
-        if (n.length > 1 && letzter - erster + 1 === n.length && n.slice(1, -1).every(voll) && !a.bis && !z.von) {
-          const von = a.von ? `ab ${wt(tage[erster]!)} ${uhr(a.von)}` : erster ? `ab ${wt(tage[erster]!)}` : '', bis = z.bis ? `bis ${wt(tage[letzter]!)} ${uhr(z.bis)}` : letzter < tage.length - 1 ? `bis ${wt(tage[letzter]!)}` : '';
-          notiz = [von, bis].filter(Boolean).join(' ');
-        } else notiz = n.length === 1 && voll(n[0]!) ? `nur ${wt(tage[n[0]!]!)}` : n.map(teil).join(', ');
+        if (n.length === 1) notiz = `nur ${wann(erster)}`;
+        else if (letzter === tage.length - 1 && n.length === tage.length - erster && n.slice(1).every(voll)) notiz = `ab ${wann(erster)}`;
+        else if (erster === 0 && n.length === letzter + 1 && n.slice(0, -1).every(voll)) notiz = `bis ${wann(letzter)}`;
+        else notiz = n.map(wann).join(', ');
       }
       const lang = stufe === -1 && t.id === 'lueften' ? 'Lange lüften' : t.name;
       return { id: t.id, name: lang, notiz };
@@ -77,14 +74,14 @@ const zahl = new Map<number, number>();
 function blatt(tage: Tag[], nr: number): string {
   const a = tage[0]!, z = tage.at(-1)!, zi = a.zeichen, s = ZEICHEN[zi]!, el = ELEMENTE[s.element], m = tage[Math.floor((tage.length - 1) / 2)]!.datum.m;
   const mitte = tage[Math.floor(tage.length / 2)]!;
-  const ab = k.abschnitte.filter((x) => x.zeichen === zi && x.bis > a.start && x.von < z.ende), von = ab[0]!.von, bis = ab.at(-1)!.bis, tagVon = (ms: number) => { const i = k.tage.findIndex((t) => ms >= t.start && ms < t.ende); return i < 0 ? '' : wt(k.tage[i]!); };
+  const ab = k.abschnitte.filter((x) => x.zeichen === zi && x.bis > a.start && x.von < z.ende), von = ab[0]!.von, bis = ab.at(-1)!.bis, tagVon = (ms: number) => { const i = k.tage.findIndex((t) => ms >= t.start && ms < t.ende); return i < 0 ? '' : WOCHENTAGE[wochentag(k.tage[i]!.datum)]!; };
   const richtung = tage.every((t) => t.zunehmend && t.phase?.art !== 'voll') ? 'Zunehmend' : tage.every((t) => !t.zunehmend && t.phase?.art !== 'neu') ? 'Abnehmend' : tage.some((t) => t.phase?.art === 'voll') ? 'Vollmond' : 'Neumond';
   // Bildfeld
   const lh = 96, lb = lh / 0.36, off = Math.max(0, Math.min(lb - B, BLICK[m - 1]! * lb - B / 2)), oben = 210 - lh + 5;
   const mx = nr % 2 ? 67 : 47;
   const links = svg(`<clipPath id="f"><rect width="${B}" height="210"/></clipPath><g clip-path="url(#f)"><image href="${bild(`muster-${s.element}.png`)}" width="297" height="210"/>${SCHLICHT ? `${sterne(nr + 3, 4, 40, B - 8, 164, 48)}${mond(mitte.mittag.phase, B / 2 + (nr % 2 ? 7 : -7), 82, 30)}${figur(zi, B / 2 - (nr % 2 ? 4 : -4), 156, 90)}` : `${sterne(nr + 3, 4, 40, B - 8, 76, 26)}
     ${mond(mitte.mittag.phase, mx, 68, 23)}${figur(zi, B - mx - (nr % 2 ? -1 : 1), 115, 60)}<image href="${bild(`l-${m}.png`)}" x="${-off}" y="${oben}" width="${lb}" height="${lh}"/>`}</g>
-    <text x="10" y="28" font-family="G" font-weight="500" font-size="17" fill="#f4ead7">${s.name}</text><text x="10.500" y="35" font-family="A" font-weight="500" font-size="4.400" fill="#f4ead7">${[tagVon(von) && `ab ${tagVon(von)} ${uhr(von)}`, tagVon(bis) && `bis ${tagVon(bis)} ${uhr(bis)}`].filter(Boolean).join(' ')}</text>`);
+    <text x="10" y="28" font-family="G" font-weight="500" font-size="17" fill="#f4ead7">${s.name}</text><text x="10.500" y="35" font-family="A" font-weight="500" font-size="4.400" fill="#f4ead7">${[tagVon(von) && `ab ${tagVon(von)} ${tageszeit(von)}`, tagVon(bis) && `bis ${tagVon(bis)} ${tageszeit(bis)}`].filter(Boolean).join(' ')}</text>`);
   // Datum
   const zahlen = a.datum.m === z.datum.m ? (tage.length === 2 ? `${a.datum.t}.<i>/</i>${z.datum.t}.` : `${a.datum.t}.<i>bis</i>${z.datum.t}.`) : `${a.datum.t}.<i>${a.datum.m}.</i><i>${tage.length === 2 ? '/' : 'bis'}</i>${z.datum.t}.<i>${z.datum.m}.</i>`;
   const monat = a.datum.m === z.datum.m ? MONATE[a.datum.m - 1]! : `${MONATE[a.datum.m - 1]} / ${MONATE[z.datum.m - 1]}`;

@@ -1,6 +1,6 @@
 import { kalender, rat } from './kalender.ts';
 import type { Taetigkeit } from './regeln.ts';
-import { plusTage, uhr, type Datum } from './zeit.ts';
+import { plusTage, type Datum } from './zeit.ts';
 
 const tag = (d: Datum) => `${d.j}${String(d.m).padStart(2, '0')}${String(d.t).padStart(2, '0')}`;
 const sauber = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
@@ -21,7 +21,7 @@ export function alsIcs(t: Taetigkeit): string {
   for (const { x, r } of tage) {
     const g = r.find((y) => y.stufe === stufe);
     if (!g) continue;
-    const zeit = g.von ? ` ab ${uhr(g.von)} Uhr` : g.bis ? ` bis ${uhr(g.bis)} Uhr` : '';
+    const zeit = g.teil ? `, ${g.teil}` : '';
     z.push('BEGIN:VEVENT', `UID:${t.id}-${x.iso}@mondkalender`, 'DTSTAMP:20270101T000000Z', `DTSTART;VALUE=DATE:${tag(x.datum)}`, `DTEND;VALUE=DATE:${tag(plusTage(x.datum, 1))}`,
       `SUMMARY:${sauber(t.name + zeit)}`, `DESCRIPTION:${sauber(t.regel)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT');
   }

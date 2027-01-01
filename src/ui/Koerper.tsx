@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { kalender, type Rat, type Tag } from '../../shared/kalender.ts';
+import { kalender, mittagswechsel, type Rat, type Tag } from '../../shared/kalender.ts';
 import { ELEMENTE, ZEICHEN, type Element, type Zeichen } from '../../shared/zeichen.ts';
-import { WT, uhr, wochentag } from '../../shared/zeit.ts';
+import { WT, wochentag } from '../../shared/zeit.ts';
 import { FIGUR, PFLANZENTEIL, ZONE } from '../lib/orte.ts';
 import { pfad } from '../lib/vorrat.ts';
 import type { Geh } from '../lib/weg.ts';
@@ -63,8 +63,7 @@ export function Pflanze({ tag, fahre }: { tag: number; fahre: (i: number) => voi
   const tage = kalender().tage, t = tage[tag]!, e = elementVon(t), el = ELEMENTE[e];
   const maske = PFLANZENTEIL[e].map(([x, y, a, b]) => `radial-gradient(${a}% ${b}% at ${x}% ${y}%, #000 62%, transparent 100%)`).join(', ');
   const winter = t.datum.m >= 11 || t.datum.m === 1;
-  const wechsel = t.wechsel.find((w) => ZEICHEN[w.zeichen]!.element !== e);
-  const danach = wechsel && wechsel.ms > (t.start + t.ende) / 2;
+  const wechsel = mittagswechsel(t);
   return (
     <section className="pflanze">
       <h2 className="titel">Pflanze</h2>
@@ -72,7 +71,7 @@ export function Pflanze({ tag, fahre }: { tag: number; fahre: (i: number) => voi
         <div className="matt" style={{ backgroundImage: bild('pflanze-matt') }} />
         <div className="hell" key={e} style={{ backgroundImage: bild('pflanze'), maskImage: maske, WebkitMaskImage: maske }} />
       </div>
-      <h3>{el.tag}{wechsel && ` ${danach ? 'bis' : 'ab'} ${uhr(wechsel.ms)}`}</h3>
+      <h3>{el.tag}{wechsel && (wechsel.zeichen === t.zeichen ? ' am Nachmittag' : ' am Vormittag')}</h3>
       <p className="pflanzentext">{e === 'luft' ? 'Gut für alles, was schön blühen soll' : `Gut für alles, wovon du die ${el.nutzen} erntest`}: {el.beispiele}. {winter ? 'An solchen Tagen wird gesät, gesetzt und gepflegt. Im Beet ist gerade Winterpause.' : `Heute säen, setzen oder pflegen. ${tipp(t, e)}`}</p>
       <ul className="pflanzentage">
         {PFLANZENTAGE.map(([x, id]) => {
